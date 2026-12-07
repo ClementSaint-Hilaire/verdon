@@ -169,25 +169,26 @@
   transform: scale(0);
   transition: opacity .3s var(--ease-figma), transform .45s var(--ease-expo);
 }
-.fbsteps__link:nth-of-type(1) { --dot: color-mix(in srgb, var(--lilac) 75%, var(--peach)); }
-.fbsteps__link:nth-of-type(2) { --dot: color-mix(in srgb, var(--lilac) 25%, var(--peach)); }
-.fbsteps__link:nth-of-type(3) { --dot: color-mix(in srgb, var(--peach) 75%, var(--amber)); }
-.fbsteps__link:nth-of-type(4) { --dot: color-mix(in srgb, var(--peach) 25%, var(--amber)); }
-.fbsteps__link:nth-of-type(5) { --dot: color-mix(in srgb, var(--amber) 75%, var(--green)); }
-.fbsteps__link:nth-of-type(6) { --dot: color-mix(in srgb, var(--amber) 25%, var(--green)); }
+.fbsteps__link:nth-of-type(1) { --dot: color-mix(in srgb, var(--lilac) 79%, var(--peach)); }
+.fbsteps__link:nth-of-type(2) { --dot: color-mix(in srgb, var(--lilac) 36%, var(--peach)); }
+.fbsteps__link:nth-of-type(3) { --dot: color-mix(in srgb, var(--peach) 93%, var(--amber)); }
+.fbsteps__link:nth-of-type(4) { --dot: color-mix(in srgb, var(--peach) 50%, var(--amber)); }
+.fbsteps__link:nth-of-type(5) { --dot: color-mix(in srgb, var(--peach) 7%, var(--amber)); }
+.fbsteps__link:nth-of-type(6) { --dot: color-mix(in srgb, var(--amber) 64%, var(--green)); }
+.fbsteps__link:nth-of-type(7) { --dot: color-mix(in srgb, var(--amber) 21%, var(--green)); }
 .fbsteps__link:hover .fbsteps__dot, .fbsteps__link:focus-visible .fbsteps__dot, .fbsteps__link.is-active .fbsteps__dot { opacity: 1; transform: none; }
 .fbsteps__link:hover .fbsteps__label, .fbsteps__link:focus-visible .fbsteps__label, .fbsteps__link.is-active .fbsteps__label { transform: translateX(12px); }
 
 .fbsteps__body { position: relative; flex: 1 0 0; min-width: 1px; display: flex; align-items: flex-start; padding: 0 84px; }
 .fbsteps__ruler { position: relative; flex-shrink: 0; align-self: stretch; width: 24px; }
-.fbsteps__ruler img { width: 24px; height: 2401px; }
+.fbsteps__ruler img { width: 24px; height: 2801px; }
 /* graduations remplies au dégradé jusqu'à l'étape en cours (clip-path piloté par le scroll) */
 .fbsteps__fill {
   position: absolute;
   left: 0;
   top: 0;
   width: 24px;
-  height: 2401px;
+  height: 2801px;
   background: linear-gradient(180deg, var(--lilac), var(--peach) 33%, var(--amber) 66%, var(--green));
   -webkit-mask: url("../assets/frame-427321029.svg") 0 0 / 100% 100% no-repeat;
           mask: url("../assets/frame-427321029.svg") 0 0 / 100% 100% no-repeat;

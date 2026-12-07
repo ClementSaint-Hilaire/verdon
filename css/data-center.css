@@ -1,6 +1,8 @@
 /* =========================================================
    Verdon — page Data center (secteur)
    Intégration Figma (node 329:5343) — complète css/style.css
+   Sert aussi de gabarit aux autres pages secteur (Science & Pharma : hero, enjeux, Our approach, cas d'étude) :
+   une modification ici les touche toutes.
    (nav, boutons, package 3D [.pack3d], « Our approach » [.services], chiffres clés [.stats],
     partenaires, FAQ, CTA et footer viennent de style.css)
    ========================================================= */
@@ -130,7 +132,7 @@
 .dccap__lead p + p { margin-top: 1.2em; }
 
 /* =========================================================
-   CAS D'ÉTUDE — carrousel infini (js/data-center.js)
+   CAS D'ÉTUDE — carrousel infini (js/components/cases.js ; aussi utilisé par la page Science & Pharma)
    Carte active : 988 px au centre ; voisines réduites à 80 %, ancrées du côté de la carte active (écart de 32 px conservé)
    ========================================================= */
 .dccases {
@@ -141,7 +143,7 @@
 }
 .dccases__viewport { position: relative; touch-action: pan-y; }
 .dccases__track {
-  position: relative;           /* repère des offsetLeft des cartes (js/data-center.js) */
+  position: relative;           /* repère des offsetLeft des cartes (js/components/cases.js) */
   display: flex;
   align-items: center;
   gap: 32px;

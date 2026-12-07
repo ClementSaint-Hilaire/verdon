@@ -4,6 +4,7 @@
    - Onglets (type de demande) : chaque groupe [data-request-group] n'est affiché, et envoyé, que pour son onglet
      (raison de la demande : « Ask a question » ; lieu souhaité : « Ask for a visit » ; aucun : « Speak about your project »).
      Un groupe masqué est aussi désactivé : ses champs sortent du clavier et de l'envoi.
+     ?request=question|project|visit dans l'adresse ouvre directement cet onglet.
    - Champs requis : validation native du navigateur (l'événement submit n'arrive qu'une fois le formulaire valide).
    - Envoi : tant qu'aucun service n'est branché (attribut action du <form>), la messagerie du visiteur
      s'ouvre avec un e-mail prérempli adressé à data-mailto. Avec un action, envoi classique.
@@ -83,6 +84,9 @@
       g.disabled = !on;
     });
   }
+  // onglet demandé par le lien (contact.html?request=project|visit|question, ex. boutons de la page Science & Pharma)
+  const asked = tabs.find((t) => t.dataset.request === new URLSearchParams(location.search).get('request'));
+  if (asked) asked.checked = true;
   tabs.forEach((t) => t.addEventListener('change', () => {
     showGroups();
     // la hauteur de la page change : positions des animations au scroll (CTA, footer) à recalculer

@@ -3,6 +3,7 @@
    Deux maquettes (MODELS, choisie par la valeur de data-pack3d) :
    - package : package factory-built (accueil, section Factory built, et page Data center, section One partner),
      d'après « Verdon Factory-Built.html »
+   - pharma : process package pharma (page Science & Pharma, section What we deliver), construit par _ref/pharma-3d-build.mjs
    - campus : campus, d'après « Campus Verdon 3D.html » (_ref/campus-3d-source.html) ; plus utilisé
      (data-pack3d="campus" pour le remettre)
    Commun :
@@ -16,7 +17,9 @@
    - au survol, les points du système actif passent au dégradé habituel
      (lilas → pêche → ambre → vert, --gt-c1…--gt-c4), de gauche à droite sur son étendue à l'écran
    - bouton « Disable dot matrix » : même passe sans les points (rendu lisse, suréchantillonné 2×)
-   Balisage attendu : voir .pack3d dans index.html et data-center.html
+   - liste HTML des systèmes, facultative ([data-p3d-item="<id>"] dans la même section, voir la page Science & Pharma) :
+     son survol, son focus ou un clic sur son bouton font comme la pastille ; l'entrée du système actif reçoit .is-on
+   Balisage attendu : voir .pack3d dans index.html, data-center.html et science-life-and-pharma.html
    ========================================================= */
 
 /* Par maquette :
@@ -55,6 +58,23 @@ const MODELS = {
       { id: 'power', tone: 1, name: 'Power Distribution', text: 'Integration of electrical distribution systems, including busways, tap-off boxes, cabling and associated supports, assembled and checked before shipment.' },
       { id: 'safety', tone: 1, name: 'Safety & Technical Interfaces', text: 'Integration of fire protection systems, auxiliary services and interfaces with building infrastructure and campus utility networks.' },
       { id: 'site', tone: 1, context: true },
+    ],
+  },
+  // Contenus : section « What we deliver » de la page Science & Pharma. Géométrie construite par _ref/pharma-3d-build.mjs
+  // (un système par capacité, dans le même ordre) ; lyophilisateur du client en décor, plus sombre
+  pharma: {
+    src: 'assets/pharma-3d.json', bin: 'assets/pharma-3d.bin',
+    cell: 3, cellS: 2.5,
+    // vue en 5:4 (css/science-life-and-pharma.css) : inclinaison limitée pour que la maquette tienne en hauteur
+    view: { az: -32, el: 26, target: [0, 2.3, 0], fit: 0.98, polar: [48, 80], spin: -0.35 },
+    systems: [
+      { id: 'skids', tone: 1, name: 'Process skids', text: 'Integrated systems for mixing, heating, cooling, filtration, ultrafiltration, injection and vacuum applications.' },
+      { id: 'piping', tone: 1, name: 'High-purity piping', text: 'High-purity piping and pure gas distribution networks manufactured using open- and closed-head orbital welding technologies.' },
+      { id: 'vessels', tone: 1, name: 'Hygienic vessels', text: 'Single- and double-jacket vessels with agitation, vacuum resistance and steam-in-place sterilisation capabilities.' },
+      { id: 'hvac', tone: 0.95, name: 'HVAC & utilities', text: 'HVAC systems, freeze-dryer cooling loops and industrial utility networks supporting pharmaceutical production environments.' },
+      { id: 'electrical', tone: 1, name: 'Electrical & instrumentation', text: 'Electrical panels, instrumentation and associated connections integrated and wired in our workshops before delivery.' },
+      { id: 'maintenance', tone: 1, name: 'Industrial maintenance', text: 'Maintenance services for process equipment and utilities, supporting operational continuity and long-term asset availability.' },
+      { id: 'site', tone: 0.62, context: true },
     ],
   },
 };
@@ -130,6 +150,10 @@ async function init(root) {
   const model = modelOf(root), systems = model.systems, V = model.view, deg = THREE.MathUtils.degToRad;
 
   const { cap, items, pins } = buildDom(root, systems);
+  const listed = { all: Array.from(root.closest('section')?.querySelectorAll('[data-p3d-item]') || []) };
+  for (const li of listed.all) listed[li.dataset.p3dItem] = li;
+  // bouton de chaque entrée de la liste : enfoncé tant que son système est figé
+  const pressed = () => { for (const li of listed.all) li.querySelector('button')?.setAttribute('aria-pressed', String(li.dataset.p3dItem === pinned)); };
   if (matchMedia('(hover: none)').matches) hint.textContent = 'Tap a system · Drag to rotate';
 
   let renderer;
@@ -245,7 +269,9 @@ async function init(root) {
 
   /* ---------- tailles (lues seulement au resize, jamais dans la boucle) ---------- */
   // clientWidth et non getBoundingClientRect : la vue peut être en cours de reveal (scale)
-  let W = 1, H = 1, wide = true, centered = false, capBox = { w: 0, y: 0, bottom: 0 };
+  // W, H : canvas (pleine largeur du composant) ; VW : vue carrée ; ox : décalage de la vue dans le canvas ;
+  // dots : matrice de points (true) ou rendu lisse (bouton « Disable dot matrix »)
+  let W = 1, H = 1, VW = 1, ox = 0, dots = true, wide = true, centered = false, capBox = { w: 0, y: 0, bottom: 0 };
   let active = null, pinned = null, lastUser = -1e9, pointer = null, pickDirty = false;
   function resize() {
     W = Math.max(1, cv.clientWidth); H = Math.max(1, cv.clientHeight);
@@ -268,6 +294,19 @@ async function init(root) {
     measureCap();
     wake();
   }
+  // la légende (en haut de la vue) reste à l'écran, sous la nav, quand le haut de la vue est sorti par le haut ;
+  // elle ne descend pas plus bas que la vue
+  const NAV_ROOM = 96;
+  let capShift = 0;
+  function placeCap() {
+    const top = view.getBoundingClientRect().top;
+    const max = Math.max(0, view.clientHeight - (capBox.bottom - capShift) - 12);
+    const shift = Math.round(Math.max(0, Math.min(max, NAV_ROOM - top)));
+    if (shift === capShift) return;
+    capShift = shift;
+    cap.style.marginTop = shift ? `${shift}px` : '';
+    measureCap();
+  }
   // largeur de la légende, milieu de son titre et bas, pour la ligne de rappel
   function measureCap() {
     if (!active) return;
@@ -283,6 +322,7 @@ async function init(root) {
       const on = s.id === id;
       if (!s.context) {
         pins[s.id].classList.toggle('is-on', on);
+        listed[s.id]?.classList.toggle('is-on', on);
         // en sortie, la légende garde son texte pendant le fondu
         if (id) items[s.id].classList.toggle('is-on', on);
       }
@@ -299,6 +339,7 @@ async function init(root) {
         window.GradientText.play(t);
       }
       measureCap();
+      placeCap();
     }
     wake();
   }
@@ -328,7 +369,7 @@ async function init(root) {
     if (!downAt) return;
     const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
     downAt = null;
-    if (moved < 6) { const id = pick(...local(e)); pinned = (id && id !== pinned) ? id : null; setActive(pinned); }
+    if (moved < 6) { const id = pick(...local(e)); pinned = (id && id !== pinned) ? id : null; setActive(pinned); pressed(); }
   });
   controls.addEventListener('start', user);
 
@@ -350,7 +391,16 @@ async function init(root) {
     b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pinned) setActive(null); });
     b.addEventListener('focus', () => { user(); setActive(id); });
     b.addEventListener('blur', () => { if (!pinned) setActive(null); });
-    b.addEventListener('click', () => { user(); pinned = pinned === id ? null : id; setActive(pinned || id); });
+    b.addEventListener('click', () => { user(); pinned = pinned === id ? null : id; setActive(pinned || id); pressed(); });
+  }
+  // liste HTML des systèmes (facultative) : mêmes gestes que les pastilles
+  for (const li of listed.all) {
+    const id = li.dataset.p3dItem, btn = li.querySelector('button') || li;
+    li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { user(); if (!pinned) setActive(id); } });
+    li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pinned) setActive(null); });
+    btn.addEventListener('focus', () => { user(); if (!pinned) setActive(id); });
+    btn.addEventListener('blur', () => { if (!pinned) setActive(null); });
+    btn.addEventListener('click', () => { user(); pinned = pinned === id ? null : id; setActive(pinned || id); pressed(); });
   }
 
   /* ---------- pastilles + légende et sa ligne de rappel ---------- */

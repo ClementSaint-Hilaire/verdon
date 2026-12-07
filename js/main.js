@@ -134,21 +134,22 @@
     }), { rootMargin: '0px 0px -12% 0px' });
     const count = (el) => {
       const target = Number(el.dataset.count);
+      const prefix = el.dataset.prefix || '';
       const suffix = el.dataset.suffix || '';
       const t0 = performance.now();
       const dur = 2200;
       const tick = (t) => {
         const k = Math.min(1, (t - t0) / dur);
         const eased = 1 - Math.pow(2, -10 * k); // expo.out
-        el.textContent = fmt(target * (k === 1 ? 1 : eased)) + suffix;
+        el.textContent = prefix + fmt(target * (k === 1 ? 1 : eased)) + suffix;
         if (k < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
     counters.forEach((el) => {
-      // suffixe : data-suffix dans le HTML (« 650 MW »), sinon le « + » final
+      // suffixe : data-suffix dans le HTML (« 650 MW »), sinon le « + » final ; préfixe : data-prefix (« ~20 »)
       if (!('suffix' in el.dataset)) el.dataset.suffix = el.textContent.trim().endsWith('+') ? '+' : '';
-      el.textContent = '0' + el.dataset.suffix;
+      el.textContent = (el.dataset.prefix || '') + '0' + el.dataset.suffix;
       cio.observe(el);
     });
   }

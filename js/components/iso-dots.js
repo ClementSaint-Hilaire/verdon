@@ -1,6 +1,6 @@
 /* =========================================================
    Composant « Iso dots » — illustrations isométriques animées en matrice de points
-   (page Data center : visuels des 4 cartes « The growth of Data Centres… », .dcard__img).
+   (pages Data center et Science & Pharma : visuels des 4 cartes d'enjeux, .dcard__img).
    Chaque scène est dessinée en projection isométrique 2:1 (pavés éclairés en haut à gauche, tubes, plans)
    dans un petit canvas hors écran d'un pixel par point, puis tramée comme le campus 3D
    (js/components/package-3d.js) : un point par cellule, rayon selon la luminosité du dessin,
@@ -16,6 +16,13 @@
                   trace leur profil, chaque pièce contrôlée s'éclaire, son étiquette passe au vert, coche et cote
      scale        déploiement : depuis l'usine, des camions livrent le même module sur trois sites ;
                   les bâtiments s'élèvent module après module, chaque site terminé s'allume
+   Page Science & Pharma (cartes « More capacity… ») :
+     invest       investissement : les piles de pièces montent, leur sommet passe à l'ambre (à risque) et tombe
+     annex        exigences réglementaires : salle propre, flux laminaire sur la ligne de remplissage,
+                  particules de la zone voisine renvoyées par les parois
+     continuity   continuité : les lignes tournent pendant qu'un module neuf arrive derrière la cloison et se raccorde
+     qualify      qualification : chaque soudure s'allume et reçoit son étiquette, sa fiche rejoint le dossier,
+                  l'essai de pression monte et le dossier complet est validé
    Apparition : quand la carte reçoit .is-in (reveal.js), les points montent du bas.
    La boucle ne tourne que quand l'illustration est à l'écran ; image fixe si prefers-reduced-motion.
    ========================================================= */
@@ -546,7 +553,215 @@
         s.flush();
       },
     },
+
+    /* --- Page Science & Pharma : enjeux du secteur --- */
+
+    /* Investment under pressure : les piles de pièces (investissement prévu par année) montent ;
+       leur sommet passe à l'ambre (à risque), glisse vers l'avant et tombe ; le reste tient */
+    invest: {
+      period: 8, still: 0.5,
+      frame: [[0.4, 9.5, 0], [0.6, 1.2, 1.2], [16.2, 1.2, 0], [15.5, 9.8, 0], [13.6, 3.4, 6.5]],
+      draw(s, t) {
+        const COUNT = [6, 8, 10, 12, 14], RISK = [2, 3, 3, 4, 5];   // pièces prévues par année, dont à risque (sommet)
+        const R = 0.95, CH = 0.4, Y = 3.4;
+        const fadeAll = 1 - seg(t, 0.9, 0.98);
+        // socle, repères des années au sol
+        s.box(0.4, 1.4, -0.25, 15.6, 4.2, 0.25, 0.3);
+        for (let i = 0; i < 5; i++) s.box(1.75 + i * 3, 5.75, 0, 1.1, 0.45, 0, 0.62);
+        for (let i = 0; i < 5; i++) {
+          const cx = 2.3 + i * 3;
+          const warn = seg(t, 0.4 + i * 0.025, 0.44 + i * 0.025);
+          const fall = seg(t, 0.55 + i * 0.04, 0.78 + i * 0.04);
+          for (let k = 0; k < COUNT[i]; k++) {
+            const a0 = 0.03 + i * 0.05 + k * 0.012, p = seg(t, a0, a0 + 0.05);
+            if (p <= 0) continue;
+            const risk = k >= COUNT[i] - RISK[i];
+            let y = Y, z = k * CH + (1 - easeOut(p)) * 1.6, a = clamp(p * 2) * fadeAll, m = 0.9;
+            if (risk && warn > 0) m = { u: 0.84, t: 0.7 + 0.3 * (0.5 + 0.5 * Math.sin(s.time * 8 + i)) };
+            if (risk && fall > 0) {
+              // glisse vers l'avant puis tombe au sol, en s'effaçant
+              const j = k - (COUNT[i] - RISK[i]);
+              y += easeOut(fall) * (2.6 + j * 0.5);
+              z = Math.max(-0.4, z - easeIn(fall) * (z + 0.4));
+              a *= 1 - seg(fall, 0.7, 1);
+            }
+            if (a <= 0.01) continue;
+            s.later(cx + y + k * 0.001, () => { s.a = a; coin(s, cx, y, z, R, CH * 0.82, m); s.a = 1; });
+          }
+        }
+        s.flush();
+      },
+    },
+
+    /* Increasing regulatory requirements : salle propre (contamination control, EU GMP Annex 1) ;
+       le plafond filtrant souffle un flux laminaire sur la ligne de remplissage, les particules de la zone
+       voisine sont renvoyées par les parois (onde à l'impact) */
+    annex: {
+      period: 6, still: 0.4,
+      frame: [[0, 13, 0], [0.5, 0.5, 0], [14, 0, 0], [14, 13, 0], [3, 3, 6.4]],
+      draw(s, t) {
+        const T = s.time;
+        const X0 = 3.5, X1 = 11, Y0 = 3, Y1 = 10, H = 5;
+        const CX = (X0 + X1) / 2, CY = (Y0 + Y1) / 2;
+        // particules : tournent autour de la salle à distances variables, touchent la paroi et repartent
+        const particles = [];
+        for (let i = 0; i < 18; i++) {
+          const q = hash(i + 1) * TAU + T * (0.12 + hash(i + 7) * 0.12) * (i % 2 ? 1 : -1);
+          const bounce = Math.abs(Math.sin(T * (0.7 + hash(i + 3) * 0.6) + i * 1.7));
+          const dx = Math.cos(q), dy = Math.sin(q);
+          // distance au centre jusqu'à la paroi, dans cette direction
+          const wall = Math.min(Math.abs((X1 - CX) / (dx || 1e-6)), Math.abs((Y1 - CY) / (dy || 1e-6)));
+          const d = wall + 0.25 + bounce * 2.4;
+          const z = 0.6 + (H - 1.2) * (0.5 + 0.5 * Math.sin(T * 0.9 + i * 2.3));
+          particles.push([CX + dx * d, CY + dy * d, z, bounce, CX + dx * wall, CY + dy * wall]);
+        }
+        const particle = ([x, y, z, b, wx, wy]) => {
+          s.box(x - 0.17, y - 0.17, z, 0.34, 0.34, 0.34, { u: 0.8, t: 0.95 });
+          if (b < 0.12) s.ring([wx, wy, z + 0.17], 0.25 + (0.12 - b) * 6, wx === X1 || wx === X0 ? 'x' : 'y', 0.8, { u: 0.05, a: 1 - b / 0.12 });
+        };
+        const behind = (p) => p[0] + p[1] < X0 + Y0 + 4 || p[0] < X0 || p[1] < Y0;
+
+        s.box(0, 0, -0.2, 14.5, 13.5, 0.2, 0.26);                          // zone grise
+        particles.filter(behind).forEach(particle);
+        // salle propre : sol, parois du fond translucides
+        s.box(X0, Y0, 0, X1 - X0, Y1 - Y0, 0, 0.52);
+        s.poly([[X0, Y0, 0], [X0, Y1, 0], [X0, Y1, H], [X0, Y0, H]], { u: 0.05, a: 0.16 });
+        s.poly([[X0, Y0, 0], [X1, Y0, 0], [X1, Y0, H], [X0, Y0, H]], { u: 0.05, a: 0.16 });
+        // ligne de remplissage sous isolateur : table, flacons qui avancent, voyant vert
+        s.box(5, 5.6, 0, 4.6, 1.8, 0.9, 0.82);
+        for (let v = 0; v < 6; v++) {
+          const x = 5.15 + ((T * 0.7 + v * 0.75) % 4.2);
+          s.box(x, 6.2, 0.9, 0.3, 0.3, 0.5, 0.96);
+          s.box(x + 0.05, 6.25, 1.4, 0.2, 0.2, 0.1, { u: 0.05 });
+        }
+        s.box(9.2, 5.75, 0.9, 0.3, 0.3, 0.3, { u: 1, t: 0.8 + 0.2 * Math.sin(T * 5) });
+        // plafond filtrant : caissons, flux laminaire descendant (traits qui défilent)
+        const HEPA = [[4.4, 4.0], [7.0, 4.0], [4.4, 7.4], [7.0, 7.4]];
+        for (const [hx, hy] of HEPA) {
+          for (const [ox, oy] of [[0.5, 0.6], [1.5, 0.6], [1.0, 1.5]]) for (let d = 0; d < 4; d++) {
+            const z = H - 0.2 - ((T * 1.6 + d * 1.0 + ox) % (H - 1.6));
+            s.line([hx + ox, hy + oy, z], [hx + ox, hy + oy, z - 0.55], 0.9, { u: 0.05, a: 0.75 * clamp((z - 1.2) / 0.8) });
+          }
+        }
+        for (const [hx, hy] of HEPA) {
+          s.box(hx, hy, H, 2.1, 2.2, 0.3, 0.9);
+          s.box(hx + 0.2, hy + 0.2, H + 0.3, 1.7, 1.8, 0, { u: 0.05, t: 0.85 });
+        }
+        // parois de devant : arêtes seules (on voit dedans)
+        const edge = { u: 0.05, t: 0.9 };
+        s.line([X1, Y0, 0], [X1, Y0, H], 0.9, edge); s.line([X0, Y1, 0], [X0, Y1, H], 0.9, edge); s.line([X1, Y1, 0], [X1, Y1, H], 0.9, edge);
+        s.path([[X0, Y0, H], [X1, Y0, H], [X1, Y1, H], [X0, Y1, H], [X0, Y0, H]], 0.9, edge);
+        s.path([[X1, Y0, 0], [X1, Y1, 0], [X0, Y1, 0]], 0.9, edge);
+        particles.filter((p) => !behind(p)).forEach(particle);
+      },
+    },
+
+    /* Operational continuity : deux lignes de production tournent sans s'arrêter (voyants verts) pendant qu'un
+       nouveau module arrive, glisse derrière la cloison de chantier et se raccorde au collecteur (piquages verts) */
+    continuity: {
+      period: 10, still: 0.66,
+      frame: [[0, 11.6, 0], [0, 0, 0], [13.6, 0, 0], [13.6, 11.6, 0], [1, 1, 4.2]],
+      draw(s, t) {
+        const T = s.time;
+        const fade = 1 - seg(t, 0.9, 0.98);
+        s.box(0, 0, -0.2, 12.5, 12, 0.2, 0.3);                               // dalle du site
+        s.box(12.5, 8.4, -0.2, 6.5, 2.4, 0.2, 0.42);                          // voie d'accès du module
+        // lignes de production : convoyeur, produits qui avancent, machine, voyant toujours vert
+        for (const y of [2.2, 5.2]) {
+          s.box(1, y, 0, 10, 1.2, 0.8, 0.7);
+          for (let k = 0; k < 7; k++) {
+            const x = 1.1 + ((T * 1.1 + k * 1.45) % 9.5);
+            if (x < 4.3 || x > 6.1) s.box(x, y + 0.3, 0.8, 0.5, 0.6, 0.5, 0.95);
+          }
+          s.box(4.4, y - 0.25, 0, 1.6, 1.7, 2.1, 0.9);
+          s.box(5.0, y + 0.45, 2.1, 0.4, 0.4, 0.3, { u: 1, t: 0.8 + 0.2 * Math.sin(T * 4 + y) });
+        }
+        // collecteur d'utilités et cloison de chantier translucide
+        s.tube([0.8, 7.9, 3.1], [11.5, 7.9, 3.1], 0.22, 0.9);
+        s.poly([[0.8, 8.2, 0], [11.5, 8.2, 0], [11.5, 8.2, 2.7], [0.8, 8.2, 2.7]], { u: 0.05, a: 0.22 });
+        // nouveau module : arrive par la droite, glisse jusqu'à sa baie, se pose
+        const p = inOut(seg(t, 0.06, 0.45));
+        const mx = 19.5 - p * 15.5, MY = 8.7, MW = 5.6;
+        const docked = seg(t, 0.47, 0.52), lit = seg(t, 0.55, 0.62);
+        s.a = clamp(seg(t, 0.02, 0.08) * 1) * fade;
+        s.box(mx, MY, 0, MW, 2.4, 2.2, 0.92);
+        s.box(mx, MY, 0, MW, 2.4, 2.2, { u: 0.08, a: (1 - docked) * 0.9 });
+        s.box(mx + 0.4, MY + 0.4, 2.2, 1.6, 1.4, 0.5, 0.76);
+        for (const x of [2.6, 4.2]) s.tube([mx + x, MY + 0.6, 2.2], [mx + x, MY + 0.6, 2.75], 0.16, 0.95);
+        s.a = 1;
+        // piquages : relient le collecteur au module une fois posé, puis passent au vert
+        if (docked > 0) for (const x of [2.6, 4.2]) {
+          s.tube([4 + x, 7.9, 3.1], [4 + x, MY + 0.6, 3.1], 0.16, { u: lit > 0 ? 1 : 0.08, t: 0.9, a: docked * fade });
+          s.tube([4 + x, MY + 0.6, 3.1], [4 + x, MY + 0.6, 2.75], 0.16, { u: lit > 0 ? 1 : 0.08, t: 0.9, a: docked * fade });
+        }
+        if (lit > 0) s.box(4 + MW - 0.7, MY + 1.8, 2.2, 0.35, 0.35, 0.3, { u: 1, a: lit * fade, t: 0.85 + 0.15 * Math.sin(T * 5) });
+      },
+    },
+
+    /* Qualification readiness : chaque soudure du skid s'allume et reçoit son étiquette ; sa fiche rejoint
+       le dossier, où s'inscrit une ligne ; l'essai de pression monte, le dossier complet est validé */
+    qualify: {
+      period: 9, still: 0.86,
+      frame: [[0.6, 8.2, 0], [0.8, 1.4, 0.4], [15.6, 1.6, 0], [15.4, 8.6, 0], [2.6, 4.4, 4.7], [13.2, 7.4, 4.1]],
+      draw(s, t) {
+        const WELDS = [[4.9, 3.6, 1.9], [6.3, 3.6, 1.9], [7.7, 3.6, 1.9], [9.1, 3.6, 1.9], [5.5, 6.0, 1.2], [7.1, 6.0, 1.2], [8.7, 6.0, 1.2]];
+        const W0 = 0.06, DW = 0.075;                                     // début et pas des soudures
+        const hue = (i) => 0.08 + i * 0.09;                              // teinte de chaque soudure (lilas → pêche)
+        const fade = 1 - seg(t, 0.92, 0.99);
+        const done = seg(t, 0.68, 0.74) * fade;
+        const DX = 12.2, DY = 7.4;                                       // dossier, debout face à l'avant
+        // skid : châssis, cuve et agitateur, deux lignes soudées
+        s.box(0.8, 1.6, 0, 9.8, 5.8, 0.4, 0.58);
+        s.tube([2.6, 4.4, 0.4], [2.6, 4.4, 3.6], 1.15, 0.9);
+        s.ring([2.6, 4.4, 3.6], 1.15, 'z', 0, 0.95);
+        s.tube([2.6, 4.4, 3.6], [2.6, 4.4, 4.4], 0.3, 0.7);
+        s.tube([3.6, 3.6, 1.9], [10.4, 3.6, 1.9], 0.38, 0.86);
+        s.tube([3.4, 6.0, 1.2], [10.4, 6.0, 1.2], 0.38, 0.86);
+        WELDS.forEach(([x, y, z], i) => {
+          const on = seg(t, W0 + i * DW, W0 + i * DW + 0.03) * fade;
+          s.ring([x, y, z], 0.48, 'x', 1.8, on > 0 ? { u: hue(i), t: 0.7 + 0.3 * on } : 0.62);
+          if (on > 0) {   // étiquette de traçabilité, suspendue sous la soudure
+            s.line([x, y + 0.3, z - 0.35], [x, y + 0.3, z - 0.75], 0.8, { u: hue(i), a: on });
+            s.poly([[x - 0.35, y + 0.3, z - 0.75], [x + 0.35, y + 0.3, z - 0.75], [x + 0.35, y + 0.3, z - 1.3], [x - 0.35, y + 0.3, z - 1.3]], { u: hue(i), a: on }, LEFT);
+          }
+        });
+        // manomètre de l'essai de pression, au bout de la ligne haute : l'aiguille monte avec le dossier
+        s.tube([10.4, 3.6, 1.9], [10.4, 3.6, 2.6], 0.12, 0.8);
+        s.ring([10.4, 3.6, 3.3], 0.75, 'y', 0, 0.94);
+        s.ring([10.4, 3.6, 3.3], 0.75, 'y', 1.4, done > 0 ? { u: 1 } : 0.55);
+        const q = Math.PI * (1.25 - 1.5 * inOut(seg(t, 0.1, 0.7)) * fade);
+        s.line([10.4, 3.6, 3.3], [10.4 + Math.cos(q) * 0.6, 3.6, 3.3 + Math.sin(q) * 0.6], 1.2, { u: 0.84 });
+        // fiches en vol : de la soudure vers le dossier, en arc
+        let n = 0;
+        WELDS.forEach((w, i) => {
+          const f = seg(t, W0 + i * DW + 0.03, W0 + i * DW + 0.1);
+          if (f >= 1) { n++; return; }
+          if (f <= 0) return;
+          const k = inOut(f), x = w[0] + (DX + 1 - w[0]) * k, y = w[1] + (DY - w[1]) * k;
+          const z = w[2] + (3 - n * 0.36 - w[2]) * k + Math.sin(Math.PI * f) * 2;
+          const r = 0.45 * (1 - 0.5 * k);
+          s.a = fade;
+          s.poly([[x - r, y, z - r], [x + r, y, z - r], [x + r, y, z + r], [x - r, y, z + r]], { u: hue(i), t: 0.95 }, LEFT);
+          s.a = 1;
+        });
+        // dossier : panneau debout, une ligne par fiche arrivée, coche verte quand il est complet
+        s.box(DX - 0.2, DY - 0.9, 0, 3, 0.9, 0.25, 0.5);
+        s.box(DX, DY - 0.18, 0.25, 2.6, 0.18, 3.6, 0.9);
+        for (let k = 0; k < n; k++) s.line([DX + 0.35, DY, 3.4 - k * 0.4], [DX + (k % 2 ? 1.7 : 2.2), DY, 3.4 - k * 0.4], 1.3, { u: hue(k), a: fade });
+        if (done > 0) s.path([[DX + 1.2, DY, 1.3], [DX + 1.6, DY, 0.85], [DX + 2.45, DY, 2.0]], 1.8, { u: 1, a: done });
+      },
+    },
   };
+
+  // pièce de monnaie (cylindre plat d'axe z) : tranche visible, puis dessus
+  function coin(s, x, y, z, r, h, m) {
+    const arc = (zz, a0, a1) => Array.from({ length: 13 }, (_, i) => {
+      const q = a0 + ((a1 - a0) * i) / 12;
+      return [x + Math.cos(q) * r, y + Math.sin(q) * r, zz];
+    });
+    s.poly(arc(z + h, -Math.PI / 4, (3 * Math.PI) / 4).concat(arc(z, (3 * Math.PI) / 4, -Math.PI / 4)), m, LEFT);
+    s.ring([x, y, z + h], r, 'z', 0, m);
+  }
 
   // camion de livraison : plateau, module (lilas, comme le module de l'usine), cabine à l'avant
   function truck(s, px, py, dirX, dirY, a) {
