@@ -154,7 +154,7 @@ async function init(root) {
   for (const li of listed.all) listed[li.dataset.p3dItem] = li;
   // bouton de chaque entrée de la liste : enfoncé tant que son système est figé
   const pressed = () => { for (const li of listed.all) li.querySelector('button')?.setAttribute('aria-pressed', String(li.dataset.p3dItem === pinned)); };
-  if (matchMedia('(hover: none)').matches) hint.textContent = 'Tap a system · Drag to rotate';
+  if (hint && matchMedia('(hover: none)').matches) hint.textContent = 'Tap a system · Drag to rotate';   // indication facultative (absente sur Science & Pharma)
 
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: true, powerPreference: 'high-performance' }); }

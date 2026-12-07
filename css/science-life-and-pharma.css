@@ -13,6 +13,12 @@
    HERO — photo de la salle de traitement (même gabarit que Data center)
    ========================================================= */
 .phhero .hero__ctas .btn--solid { width: auto; }   /* libellé plus long que TALK WITH US (131 px) */
+/* texte calé sur la rangée de CTA : la colonne prend la largeur des deux boutons (min-content d'une rangée
+   sans retour = somme des boutons), le texte s'aligne sur leurs deux bords ; le titre cède la place si besoin */
+@media (min-width: 992px) {
+  .phhero .dchero__aside { width: min-content; align-items: stretch; }
+  .phhero .dchero__titles { flex-shrink: 1; min-width: 0; }
+}
 
 /* =========================================================
    OUR EXPERTISE — une hauteur d'écran, trait vertical dessiné à l'entrée ; texte en tertiaire
@@ -49,6 +55,8 @@
 /* maquette plus large que haute : vue en 5:4 plutôt que carrée (moins de vide au-dessus et en dessous) */
 .phsys .pack3d__view { aspect-ratio: 5 / 4; }
 .phsys .factory__package { margin-top: 32px; }
+/* pas d'indication « Hover a system · Drag to rotate » : bascule points / lisse centrée sous la maquette */
+.phsys .pack3d__mode { left: 0; right: 0; width: max-content; margin: 0 auto; }
 .phcaps {
   list-style: none;
   margin: 32px 0 0;
@@ -82,9 +90,27 @@
 .phcap.is-on .phcap__name { transform: translateX(2px); }
 
 /* =========================================================
-   OUR APPROACH — composant « Our services » couleurs inversées (.dcapproach) ; numéro d'étape au-dessus du titre
+   OUR APPROACH — composant « Our services » couleurs inversées (.dcapproach) ; cartes sans ombre, toutes
+   de la hauteur de la plus haute ; trait vertical en deux segments : hauteur de l'illustration, puis du texte
+   (à la place de .gcard__line et de son trait à longueurs fixes)
    ========================================================= */
-.phstep__num { margin-bottom: -11px; }   /* 8 px sous le numéro (gap 19 px de .gcard__text) */
+.phapproach .gcard { padding-left: 40px; box-shadow: none; }   /* 16 + 24 px : place de l'ancien .gcard__line */
+.phapproach .gcard::after { display: none; }                     /* ombre du survol */
+.phapproach .gcard__text { position: relative; }
+.phapproach .gdots::before,
+.phapproach .gcard__text::before {
+  content: ""; position: absolute; left: -24px; top: 0; bottom: 0; width: 1px; background: rgba(0, 0, 0, .2);
+  transform-origin: top center;
+}
+.js .phapproach [data-reveal="card"] .gdots::before { transform: scaleY(0); transition: transform 1.2s cubic-bezier(.87, 0, .13, 1) .15s; }
+.js .phapproach [data-reveal="card"] .gcard__text::before { transform: scaleY(0); transition: transform 1.2s cubic-bezier(.87, 0, .13, 1) .35s; }
+.js .phapproach [data-reveal="card"].is-in .gdots::before,
+.js .phapproach [data-reveal="card"].is-in .gcard__text::before { transform: none; }
+/* desktop : grille d'une rangée (hauteur = carte la plus haute, cartes étirées), posée en bas comme
+   l'alignement flex-end du composant : les cartes débordent toujours vers le haut de la zone utile de 272 px */
+@media (min-width: 992px) {
+  .phapproach .services__cards { display: grid; grid-auto-flow: column; align-items: stretch; align-content: end; }
+}
 
 /* =========================================================
    KEY BENEFITS — colonne gauche collante, bénéfices à droite : trait, texte, pictogramme en points
@@ -197,6 +223,7 @@
 .phcases__head { margin-bottom: 64px; }
 .phcases__head .btn { margin-top: 16px; }
 .dccases__viewport:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
+.phcase { min-height: 480px; }   /* plus hautes que celles de Data center : texte en haut, expertises en bas, pictogramme centré */
 .phcase .dccase__body { align-self: stretch; justify-content: space-between; gap: 48px; }
 .phcase__text { display: flex; flex-direction: column; gap: 16px; }
 .phcase__text .p { max-width: 520px; }
@@ -252,6 +279,7 @@
   .phqual__cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 
   .phcases__head { margin-bottom: 48px; }
+  .phcase { min-height: 420px; }
 }
 
 /* Mobile */
@@ -277,6 +305,7 @@
   .phqual__col { padding: 24px 20px; gap: 24px; }
   .phqual__list li { font-size: var(--fs-s); }
 
+  .phcase { min-height: 0; }   /* en colonne : hauteur du contenu */
   .phcase__img { width: 100%; }
   .phcta__visit { min-width: 160px; white-space: normal; text-align: center; }
 }
