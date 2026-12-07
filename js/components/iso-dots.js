@@ -31,6 +31,15 @@
      overrun      dépassement de coût (80 %) : trois piles de coût montent au-delà du plan du budget (blocs ambre)
      delay        retard (50 %) : à la date prévue, le bâtiment n'est qu'aux deux tiers ; la barre du temps continue
                   en ambre jusqu'à +50 % avant la pose du dernier module
+   Page Chemical & Petrochemical (cartes « Every hour of shutdown matters », un chiffre clé par carte) :
+     gasprice     coût de l'énergie (2.5×) : deux lignes identiques (gaz, four, production) ; la facture de celle de devant
+                  monte à 5 pièces quand celle du fond s'arrête à 2 (au-delà du repère : ambre, onde)
+     power        électricité belge (+12–23 %) : la ligne alimente l'usine ; sous le plafond du prix de vente,
+                  la couche électricité enfle en deux temps (lilas → pêche → ambre) et écrase la marge (verte)
+     queue        raccordement au réseau (7–10 ans) : les unités électriques attendent en file, les années s'allument
+                  (8 à 10 en ambre) ; au bout de 10 ans, la première se raccorde (vert) et la file avance d'une place
+     closures     fermetures (37 Mt) : une unité sur les 11 du complexe (≈ 9 %) s'arrête, passe à l'ambre et est démontée
+                  bloc par bloc ; reste sa parcelle vide, marquée en ambre, et un segment éteint de la jauge de capacité
    Apparition : quand la carte reçoit .is-in (reveal.js), les points montent du bas.
    La boucle ne tourne que quand l'illustration est à l'écran ; image fixe si prefers-reduced-motion.
    ========================================================= */
@@ -1011,6 +1020,366 @@
         if (L > 0.05) s.box(XA, 6.9, 0, Math.min(L, PLAN), 1.2, 0.5, 0.92);
         if (L > PLAN) s.box(XA + PLAN, 6.9, 0, L - PLAN, 1.2, 0.5, { u: 0.84, t: 0.85 + 0.15 * Math.sin(T * 6) });
         s.a = 1;
+      },
+    },
+
+    /* --- Page Chemical & Petrochemical : chiffres clés des enjeux du secteur --- */
+
+    /* Rising energy costs (2.5×) : deux lignes identiques (même conduite de gaz, même four, même production) ;
+       la facture de gaz de chacune s'empile en pièces : celle du fond s'arrête à 2, celle de devant monte jusqu'à 5 ;
+       les pièces au-delà du repère (hauteur de la facture du fond) sont ambre, une onde marque le dépassement */
+    gasprice: {
+      period: 9, still: 0.72,
+      frame: [[-0.4, 9.7, 0], [14.2, 0.3, 0], [14.2, 9.7, 0], [3.9, 2.2, 4.4]],
+      draw(s, t) {
+        const T = s.time;
+        const fade = 1 - seg(t, 0.86, 0.95);
+        const R = 1.45, CH = 0.6, CX = 12;                   // pièces : rayon, épaisseur, axe (x)
+        const LANES = [[2.2, 2], [7.8, 5]];                  // axe de chaque ligne (y), pièces de sa facture
+        const ZREF = 2 * CH;                                 // repère : hauteur de la facture du fond
+        const ref = seg(t, 0.2, 0.28) * fade;
+        const drop = (k) => seg(t, 0.05 + k * 0.1, 0.11 + k * 0.1);   // chute de la pièce k (même rythme sur les deux piles)
+        const coinAt = (yc, k) => {
+          const p = drop(k);
+          if (p <= 0) return;
+          s.a = clamp(p * 2) * fade;
+          const m = k >= 2 ? { u: 0.84, t: 0.78 + 0.22 * (0.5 + 0.5 * Math.sin(T * 6 + k)) } : 0.92;
+          coin(s, CX, yc, k * CH + (1 - easeOut(p)) * 1.8, R, CH * 0.7, m);
+          s.a = 1;
+        };
+        LANES.forEach(([yc, n], li) => {
+          s.box(-0.4, yc - 1.9, -0.2, 14.6, 3.8, 0.2, 0.26);                   // terrain
+          // conduite de gaz, impulsions qui avancent vers le four ; vanne et compteur
+          s.tube([0, yc, 0.9], [3, yc, 0.9], 0.24, 0.8);
+          for (let q = 0; q < 2; q++) {
+            const x = (T * 2 + q * 1.6) % 3.2;
+            if (x < 2.6) s.tube([x, yc, 0.9], [x + 0.4, yc, 0.9], 0.28, { u: 0.2 });
+          }
+          s.box(1, yc - 0.35, 0.55, 0.7, 0.7, 0.75, 0.84);
+          // four : radiation, convection, cheminée ; fenêtres de flamme sur la face avant (lilas → pêche)
+          s.box(3, yc - 1.1, 0, 3, 2.2, 2, 0.9);
+          s.box(3.4, yc - 0.7, 2, 1.4, 1.4, 0.8, 0.82);
+          s.tube([3.9, yc - 0.1, 2.8], [3.9, yc - 0.1, 4.4], 0.24, 0.86);
+          for (let i = 0; i < 2; i++) {
+            const f = 0.5 + 0.5 * Math.sin(T * 7 + i * 1.9 + li * 0.7) * Math.sin(T * 3.1 + i);
+            const x = 3.35 + i * 1.3;
+            s.poly([[x, yc + 1.1, 0.45], [x + 0.95, yc + 1.1, 0.45], [x + 0.95, yc + 1.1, 1.35], [x, yc + 1.1, 1.35]], { u: 0.05 + 0.45 * f, t: 0.8 + 0.2 * f }, 1);
+          }
+          // production : convoyeur, mêmes produits au même rythme sur les deux lignes
+          s.box(6, yc - 0.55, 0, 3.6, 1.1, 0.45, 0.5);
+          for (let k = 0; k < 3; k++) {
+            const x = 6.1 + ((T * 1.1 + k * 1.2) % 3.6);
+            if (x < 9.05) s.box(x, yc - 0.3, 0.45, 0.5, 0.6, 0.5, 0.95);
+          }
+          // facture de gaz : pile de pièces ; repère (arc arrière) glissé entre la 2e et la 3e pièce de devant
+          if (li === 0) { for (let k = 0; k < n; k++) coinAt(yc, k); return; }
+          for (let k = 0; k < 2; k++) coinAt(yc, k);
+          if (ref > 0) s.ring([CX, yc, ZREF], R + 0.35, 'z', 1, { u: 0.05, a: ref }, (3 * Math.PI) / 4, (7 * Math.PI) / 4);
+          for (let k = 2; k < n; k++) coinAt(yc, k);
+          if (ref > 0) s.ring([CX, yc, ZREF], R + 0.35, 'z', 1, { u: 0.05, a: ref }, -Math.PI / 4, (3 * Math.PI) / 4);
+          // onde quand la pile de devant dépasse le repère
+          const w = seg(t, 0.31, 0.5);
+          if (w > 0 && w < 1) s.ring([CX, yc, ZREF], R + 0.4 + w * 2.2, 'z', 1, { u: 0.84, a: (1 - w) * fade });
+        });
+        // repère : trait pointillé à la hauteur de la facture du fond, d'une pile à l'autre
+        if (ref > 0) {
+          s.a = ref;
+          for (let y = LANES[0][0] + R + 0.2; y < LANES[1][0] - R - 0.5; y += 0.7) s.line([CX, y, ZREF], [CX, y + 0.38, ZREF], 1, { u: 0.05 });
+          s.a = 1;
+        }
+      },
+    },
+
+    /* Pressure on Belgian industry (+12–23 %) : l'usine est alimentée par la ligne ; à côté, la presse des marges :
+       sous le plafond fixe du prix de vente, la couche « électricité » enfle en deux temps (+12 %, puis +23 %,
+       lilas → pêche → ambre) et écrase la marge (verte) ; onde au plus serré, puis tout se relâche */
+    power: {
+      period: 9, still: 0.81,
+      frame: [[-0.6, 4, 0], [0.6, 2.4, 5.1], [20.2, 0.2, 0], [20.2, 5.2, 0], [16.1, 0.9, 4.8]],
+      draw(s, t) {
+        const T = s.time;
+        const c = (inOut(seg(t, 0.08, 0.28)) * 0.5 + inOut(seg(t, 0.4, 0.6)) * 0.5) * (1 - inOut(seg(t, 0.84, 0.97)));
+        const cu = 0.05 + 0.79 * c;                         // teinte du coût de l'électricité
+        const squeeze = seg(t, 0.58, 0.62) * (1 - seg(t, 0.82, 0.86));
+        const PYL = 2.4, H = 5, ARM = 1.3;
+
+        // emprise de la ligne, terrain de l'usine
+        s.box(-0.6, 0.8, -0.2, 7.6, 3.2, 0.2, 0.26);
+        s.box(7, 0.2, -0.2, 13.2, 5, 0.2, 0.3);
+
+        // pylônes (treillis simplifié), portique d'arrivée de l'usine
+        const pylon = (px) => {
+          const W = 3.6;
+          for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.line([px + dx * 0.5, PYL + dy * 0.5, 0], [px + dx * 0.14, PYL + dy * 0.14, W], 0.9, 0.88);
+          for (let i = 0; i < 3; i++) {
+            const z0 = (W * i) / 3, z1 = (W * (i + 1)) / 3, w0 = 0.5 - 0.36 * (i / 3), w1 = 0.5 - 0.36 * ((i + 1) / 3);
+            s.line([px + w0, PYL - w0, z0], [px + w1, PYL + w1, z1], 0.55, 0.88);
+            s.line([px + w0, PYL + w0, z0], [px + w1, PYL - w1, z1], 0.55, 0.88);
+            s.line([px - w0, PYL + w0, z0], [px + w1, PYL + w1, z1], 0.55, 0.88);
+            s.line([px + w0, PYL + w0, z0], [px - w1, PYL + w1, z1], 0.55, 0.88);
+          }
+          s.line([px - 0.14, PYL, W], [px, PYL, H], 0.9, 0.88); s.line([px + 0.14, PYL, W], [px, PYL, H], 0.9, 0.88);
+          for (const z of [0.72, 0.9]) {
+            s.line([px, PYL - ARM, H * z], [px, PYL + ARM, H * z], 1.1, 0.88);
+            for (const d of [-ARM, ARM]) s.line([px, PYL + d, H * z], [px, PYL + d, H * z - 0.4], 0.7, 0.88);
+          }
+        };
+        const hooks = (px) => [[px, PYL - ARM, H * 0.72 - 0.4], [px, PYL + ARM, H * 0.72 - 0.4], [px, PYL - ARM, H * 0.9 - 0.4], [px, PYL + ARM, H * 0.9 - 0.4]];
+        const at = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u - 1.2 * u * (1 - u)];
+        const X = [0.6, 4.2], GX = 7.6;
+        X.forEach((px) => pylon(px));
+        for (const d of [-ARM, ARM]) s.line([GX, PYL + d, 0], [GX, PYL + d, H * 0.9], 1.1, 0.85);
+        for (const z of [0.72, 0.9]) s.line([GX, PYL - ARM, H * z], [GX, PYL + ARM, H * z], 1.1, 0.85);
+        // câbles, courant en impulsions, à la teinte du coût
+        [[X[0], X[1]], [X[1], GX]].forEach(([p0, p1], k) => {
+          const A = hooks(p0), B = p1 === GX ? hooks(GX).map(([x, y, z]) => [x, y, z + 0.4]) : hooks(p1);
+          A.forEach((a, i) => {
+            const b = B[i], pts = [];
+            for (let j = 0; j <= 10; j++) pts.push(at(a, b, j / 10));
+            s.path(pts, 0.85, 0.78);
+            for (let q = 0; q < 2; q++) {
+              const u = (T * 0.5 + q / 2 + i * 0.13 + k * 0.5) % 1;
+              s.path([at(a, b, u), at(a, b, Math.min(1, u + 0.14))], 1.3, { u: cu });
+            }
+          });
+        });
+
+        // transformateur d'arrivée, unité chimique : réservoir, bâtiment de procédé, colonne et sa conduite
+        s.box(8.1, 1.6, 0, 1.1, 1.6, 1.3, 0.84);
+        for (let i = 0; i < 3; i++) s.line([8.35 + i * 0.3, 2.4, 1.3], [8.35 + i * 0.3, 2.4, 1.75], 0.8, 0.95);
+        s.tube([10.4, 1.4, 0], [10.4, 1.4, 2.2], 0.75 * Math.SQRT2, 0.86);
+        s.ring([10.4, 1.4, 2.2], 0.75, 'z', 0, 0.94);
+        s.box(9.5, 2.5, 0, 2.6, 2.1, 1.6, 0.88);
+        s.box(9.9, 2.9, 1.6, 1.2, 1.1, 0.5, 0.78);
+        s.tube([12.7, 1.7, 0], [12.7, 1.7, 4], 0.5 * Math.SQRT2, 0.9);
+        s.ring([12.7, 1.7, 4], 0.5, 'z', 0, 0.95);
+        for (const z of [1.6, 2.9]) s.ring([12.7, 1.7, z], 0.75, 'z', 0.8, 0.7);
+        s.tube([12.1, 2.9, 1.1], [12.7, 2.9, 1.1], 0.18, 0.82);
+        s.tube([12.7, 2.9, 1.1], [12.7, 2.3, 1.1], 0.18, 0.82);
+
+        // presse des marges : montants arrière, socle, couches (autres coûts, électricité, marge), plafond du prix
+        const PX = 16.4, PY = 1.2, PW = 3, BASE = 1.2, TOPZ = 4.5;
+        const E = 0.9 + 1.5 * c, M = TOPZ - BASE - E;
+        s.box(PX - 0.45, PY - 0.45, 0, 0.3, 0.3, TOPZ, 0.8);
+        s.box(PX + PW + 0.15, PY - 0.45, 0, 0.3, 0.3, TOPZ, 0.8);
+        s.box(PX - 0.3, PY - 0.3, -0.2, PW + 0.6, PW + 0.6, 0.2, 0.4);
+        // couches vues de côté seulement (le plafond cache leur dessus) : teintes poussées (t > 1) pour rester lisibles
+        s.box(PX, PY, 0, PW, PW, BASE - 0.1, 0.7);
+        s.box(PX, PY, BASE, PW, PW, E - 0.1, { u: cu, t: 1.45 });
+        const flick = squeeze * (0.5 + 0.5 * Math.sin(T * 9));
+        s.box(PX, PY, BASE + E, PW, PW, M - 0.08, { u: 1 - 0.16 * flick, t: 1.45 });
+        s.box(PX - 0.3, PY - 0.3, TOPZ, PW + 0.6, PW + 0.6, 0.3, 0.84);
+        // onde au plus serré
+        const w = seg(t, 0.6, 0.8);
+        if (w > 0 && w < 1) s.ring([PX + PW / 2, PY + PW / 2, BASE + E + M / 2], PW * 0.75 + w * 2.2, 'z', 1, { u: 0.84, a: 1 - w });
+      },
+    },
+
+    /* Delayed electrification (7–10 ans) : des unités électriques (lilas) attendent en file leur raccordement au poste ;
+       les années s'allument une à une (1 à 7 en blanc, 8 à 10 en ambre) ; au bout de 10 ans seulement, la première
+       entre dans la baie et se raccorde (câble, voyant et onde verts, ventilateurs en marche), la file avance d'une place */
+    queue: {
+      period: 10, still: 0.87,
+      frame: [[-0.6, 5.2, 0], [0.8, 2.9, 5.6], [18.2, 1.8, 0], [18.2, 4.6, 0], [15.6, 8.3, 0]],
+      draw(s, t) {
+        const T = s.time;
+        const fade = 1 - seg(t, 0.88, 0.97);
+        const Y = 10 * seg(t, 0.04, 0.66);                  // années d'attente
+        const move = inOut(seg(t, 0.68, 0.78));             // la file avance, la première unité entre dans la baie
+        const done = seg(t, 0.78, 0.82) * fade;             // raccordée
+        const SLOT = [9.9, 12.7, 15.5], BAY = 7.2, LY = 2.2, UW = 2.2, UD = 2;
+        const PYL = 2.9, H = 5.5, ARM = 1.1, PX = 0.8, GX = 2.9;
+
+        // sol : poste, voie de la file ; baie de raccordement (contour vert une fois raccordée)
+        s.box(-0.6, 0.6, -0.2, 7.2, 4.6, 0.2, 0.3);
+        s.box(6.6, 1.8, -0.2, 11.6, 2.8, 0.2, 0.36);
+        s.path([[BAY - 0.2, LY - 0.2, 0.01], [BAY + UW + 0.2, LY - 0.2, 0.01], [BAY + UW + 0.2, LY + UD + 0.2, 0.01], [BAY - 0.2, LY + UD + 0.2, 0.01], [BAY - 0.2, LY - 0.2, 0.01]], 0.9, done > 0 ? { u: 1, a: 0.4 + 0.6 * done } : 0.62);
+
+        // poste : pylône (treillis simplifié), câbles jusqu'au portique, transformateur et ses traversées
+        const W = 3.9;
+        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) s.line([PX + dx * 0.5, PYL + dy * 0.5, 0], [PX + dx * 0.14, PYL + dy * 0.14, W], 0.9, 0.88);
+        for (let i = 0; i < 3; i++) {
+          const z0 = (W * i) / 3, z1 = (W * (i + 1)) / 3, w0 = 0.5 - 0.36 * (i / 3), w1 = 0.5 - 0.36 * ((i + 1) / 3);
+          s.line([PX - w0, PYL + w0, z0], [PX + w1, PYL + w1, z1], 0.55, 0.88);
+          s.line([PX + w0, PYL + w0, z0], [PX - w1, PYL + w1, z1], 0.55, 0.88);
+          s.line([PX + w0, PYL - w0, z0], [PX + w1, PYL + w1, z1], 0.55, 0.88);
+          s.line([PX + w0, PYL + w0, z0], [PX + w1, PYL - w1, z1], 0.55, 0.88);
+        }
+        s.line([PX - 0.14, PYL, W], [PX, PYL, H], 0.9, 0.88); s.line([PX + 0.14, PYL, W], [PX, PYL, H], 0.9, 0.88);
+        for (const z of [0.72, 0.9]) {
+          s.line([PX, PYL - ARM, H * z], [PX, PYL + ARM, H * z], 1.1, 0.88);
+          for (const d of [-ARM, ARM]) s.line([PX, PYL + d, H * z], [PX, PYL + d, H * z - 0.4], 0.7, 0.88);
+        }
+        for (const d of [-ARM, ARM]) s.line([GX, PYL + d, 0], [GX, PYL + d, H * 0.72], 1.1, 0.85);
+        s.line([GX, PYL - ARM, H * 0.72], [GX, PYL + ARM, H * 0.72], 1.1, 0.85);
+        for (const z of [0.72, 0.9]) for (const d of [-ARM, ARM]) {
+          const a = [PX, PYL + d, H * z - 0.4], b = [GX, PYL + d, H * 0.72], pts = [];
+          for (let j = 0; j <= 6; j++) { const u = j / 6; pts.push([a[0] + (b[0] - a[0]) * u, a[1], a[2] + (b[2] - a[2]) * u - 0.4 * u * (1 - u)]); }
+          s.path(pts, 0.8, 0.78);
+        }
+        for (let i = 0; i < 3; i++) s.line([GX, PYL - ARM + i * ARM, H * 0.72], [4.0 + i * 0.5, 2.9, 2.2], 0.7, 0.75);
+        s.box(3.6, 2, 0, 1.8, 1.8, 1.6, 0.86);
+        for (let i = 0; i < 3; i++) s.box(3.8 + i * 0.55, 3.8, 0.3, 0.2, 0.3, 1.1, 0.78);
+        for (let i = 0; i < 3; i++) s.line([4.0 + i * 0.5, 2.9, 1.6], [4.0 + i * 0.5, 2.9, 2.2], 0.8, 0.95);
+
+        // chemin de câbles et borne de la baie : impulsions vertes vers l'unité une fois raccordée
+        s.box(5.4, LY + 0.85, 0, 1.1, 0.3, 0.3, 0.6);
+        s.box(6.5, LY + 0.6, 0, 0.5, 0.8, 0.9, done > 0 ? { u: 1, t: 0.7 + 0.3 * done } : 0.8);
+        if (done > 0) for (let q = 0; q < 2; q++) {
+          const x = 5.4 + ((T * 1.6 + q * 0.55) % 1.1);
+          s.box(x, LY + 0.85, 0.02, 0.3, 0.3, 0.3, { u: 1, a: done });
+        }
+
+        // unités électriques (lilas) : ventilateurs à l'arrêt et voyant ambre tant qu'elles attendent ;
+        // la première entre dans la baie, une nouvelle arrive en bout de file pendant que la boucle repart
+        const unit = (x, a, on) => {
+          if (a <= 0.01) return;
+          s.a = a;
+          s.box(x, LY, 0, UW, UD, 1.5, { u: 0.06, t: 0.95 });
+          for (let f = 0; f < 2; f++) {
+            const c = [x + 0.6 + f * 1.0, LY + 0.95, 1.5];
+            s.ring(c, 0.4, 'z', 0.9, 0.95);
+            for (let b = 0; b < 3; b++) {
+              const q = (on ? T * 5 : 0.5) + (b * TAU) / 3;
+              s.line(c, [c[0] + Math.cos(q) * 0.36, c[1] + Math.sin(q) * 0.36, c[2]], 0.8, 0.8);
+            }
+          }
+          const blink = 0.5 + 0.5 * Math.sin(T * 5 + x);
+          s.box(x + UW - 0.4, LY + UD - 0.4, 1.5, 0.3, 0.3, 0.25, on ? { u: 1, t: 0.8 + 0.2 * blink } : { u: 0.84, t: 0.5 + 0.5 * blink });
+          s.a = 1;
+        };
+        for (let k = 0; k < 3; k++) {
+          const x0 = SLOT[k], x1 = k ? SLOT[k - 1] : BAY;
+          unit(x0 + (x1 - x0) * move, k ? 1 : fade, !k && done > 0);
+        }
+        unit(SLOT[2], seg(t, 0.88, 0.97), false);
+        const w = seg(t, 0.78, 0.86);
+        if (w > 0 && w < 1) s.ring([BAY + UW / 2, LY + UD / 2, 0.02], 1.6 + w * 2.6, 'z', 1, { u: 1, a: (1 - w) * fade });
+
+        // années d'attente : calendrier de 10 cases (2 rangées de 5), allumées une à une (1 à 7 en blanc, 8 à 10 en ambre)
+        s.box(7.8, 5.1, -0.2, 7.9, 3.2, 0.2, 0.28);
+        for (let i = 0; i < 10; i++) {
+          const x = 8.1 + (i % 5) * 1.5, y = 5.4 + Math.floor(i / 5) * 1.4, lit = clamp(Y - i) * fade;
+          s.box(x, y, 0, 1.25, 1.15, 0.12, 0.5);
+          if (lit > 0) s.box(x, y, 0, 1.25, 1.15, 0.12 + 0.22 * lit, i < 7 ? { t: 0.92, a: lit } : { u: 0.84, t: 0.82 + 0.18 * Math.sin(T * 6 + i), a: lit });
+        }
+      },
+    },
+
+    /* Industrial capacity under threat (37 Mt) : un complexe chimique de 11 unités ; l'une d'elles (≈ 9 %) s'arrête :
+       son panache cesse, elle passe à l'ambre, puis elle est démontée pièce par pièce (du haut vers le bas) ;
+       reste le contour ambre de sa parcelle, et le segment correspondant de la jauge de capacité s'éteint */
+    closures: {
+      period: 10, still: 0.83,
+      frame: [[-0.2, 11.2, 0], [0.4, 0.4, 4.6], [15.2, 0.4, 0], [13.6, 12.2, 0], [1.4, 1.4, 5.6]],
+      draw(s, t) {
+        const T = s.time;
+        const back = seg(t, 0.88, 0.98);                     // fin de boucle : l'unité revient
+        const warn = seg(t, 0.16, 0.22) * (1 - back);
+        const gone = seg(t, 0.6, 0.64) * (1 - back);
+        const plumeOn = 1 - seg(t, 0.1, 0.18) * (1 - back);
+        const S = 3.7, PS = 3.1;                              // pas des parcelles, côté d'une parcelle
+        const plots = [];
+        for (let j = 0; j < 3; j++) for (let i = 0; i < (j < 2 ? 4 : 3); i++) plots.push([(j < 2 ? 0.4 : 2.25) + i * S, 0.4 + j * S]);
+        const CLOSE = 6;                                      // unité qui ferme : rangée du milieu, 3e
+        const TYPES = ['column', 'tanks', 'furnace', 'column2', 'tanks', 'column', 'close', 'reactor', 'drums', 'tanks', 'exchanger'];
+
+        // panache : bouffées qui montent et dérivent
+        const plume = (x, y, z, a) => {
+          if (a <= 0.01) return;
+          for (let q = 0; q < 3; q++) {
+            const ph = (T * 0.45 + q / 3) % 1, sz = 0.25 + ph * 0.4;
+            s.box(x - sz / 2 + ph * 0.8, y - sz / 2, z + ph * 1.8, sz, sz, sz, { t: 0.9, a: a * 0.85 * (1 - ph) * clamp(ph * 6) });
+          }
+        };
+        // corps vertical : rayon du tube × √2 pour la largeur du cercle de dessus en projection
+        const column = (x, y, r, h, m) => {
+          s.tube([x, y, 0], [x, y, h], r * Math.SQRT2, m);
+          s.ring([x, y, h], r, 'z', 0, m);
+          for (const z of [h * 0.4, h * 0.72]) s.ring([x, y, z], r + 0.25, 'z', 0.8, 0.7);
+        };
+        const tank = (x, y, r, h) => { s.tube([x, y, 0], [x, y, h], r * Math.SQRT2, 0.88); s.ring([x, y, h], r, 'z', 0, 0.94); };
+        const UNITS = {
+          column: (px, py) => {
+            column(px + 1.1, py + 1, 0.5, 4.4, 0.9);
+            s.box(px + 1.9, py + 2.1, 0.6, 0.15, 0.7, 0.4, 0.7);
+            s.tube([px + 1.8, py + 2.45, 1.2], [px + 2.9, py + 2.45, 1.2], 0.38, 0.86);
+          },
+          column2: (px, py) => { column(px + 0.9, py + 1.1, 0.45, 3.6, 0.9); column(px + 2.1, py + 1.9, 0.38, 2.8, 0.86); },
+          tanks: (px, py) => { tank(px + 0.95, py + 0.95, 0.75, 1.7); tank(px + 2.15, py + 2.15, 0.75, 1.7); },
+          furnace: (px, py) => {
+            s.box(px + 0.4, py + 0.9, 0, 2.3, 1.6, 1.5, 0.88);
+            s.tube([px + 1.1, py + 1.6, 1.5], [px + 1.1, py + 1.6, 4.2], 0.22, 0.86);
+            plume(px + 1.1, py + 1.6, 4.3, 1);
+          },
+          reactor: (px, py) => {
+            s.box(px + 0.3, py + 2.1, 0, 1.2, 0.7, 0.6, 0.72);
+            tank(px + 1.7, py + 1.4, 0.7, 2.4);
+            s.tube([px + 1.7, py + 1.4, 2.4], [px + 1.7, py + 1.4, 2.9], 0.12, 0.8);
+          },
+          drums: (px, py) => {
+            for (const y of [py + 0.9, py + 2.2]) {
+              for (const x of [px + 0.7, px + 2.2]) s.box(x, y - 0.25, 0, 0.3, 0.5, 0.45, 0.6);
+              s.tube([px + 0.35, y, 0.85], [px + 2.75, y, 0.85], 0.5, 0.88);
+            }
+          },
+          exchanger: (px, py) => {
+            s.box(px + 0.3, py + 0.4, 0, 2.5, 2.3, 0.15, 0.5);
+            for (const x of [px + 0.5, px + 2.4]) s.box(x, py + 0.6, 0, 0.2, 1.9, 1.5, 0.78);
+            s.box(px + 0.4, py + 0.6, 1.5, 2.3, 1.9, 0.12, 0.8);
+            for (let k = 0; k < 3; k++) s.tube([px + 0.6, py + 0.95 + k * 0.6, 0.75], [px + 2.5, py + 0.95 + k * 0.6, 0.75], 0.2, 0.9);
+          },
+        };
+
+        // unité qui ferme : four, cheminée, colonne ; découpée en blocs démontés du haut vers le bas
+        const closing = (px, py) => {
+          const m = warn > 0 ? { u: 0.84, t: 0.75 + 0.25 * (0.5 + 0.5 * Math.sin(T * 6)) } : 0.9;
+          const CX = px + 2.3, CY = py + 0.8, KX = px + 0.85, KY = py + 2.05;   // colonne, cheminée
+          const col = (z0, z1, dz) => s.tube([CX, CY, z0 + dz], [CX, CY, z1 + dz], 0.6 * Math.SQRT2, m);
+          const stack = (z0, z1, dz) => s.tube([KX, KY, z0 + dz], [KX, KY, z1 + dz], 0.24, m);
+          // blocs dans l'ordre du démontage (du haut vers le bas)
+          const blocks = [
+            (dz) => { col(3.6, 4.8, dz); s.ring([CX, CY, 4.8 + dz], 0.6, 'z', 0, m); },
+            (dz) => stack(3.1, 4.4, dz),
+            (dz) => { col(2.4, 3.6, dz); s.ring([CX, CY, 3.6 + dz], 0.9, 'z', 0.8, m); },
+            (dz) => stack(1.8, 3.1, dz),
+            (dz) => col(1.2, 2.4, dz),
+            (dz) => s.box(px + 0.15, py + 1.3, 0.9 + dz, 1.8, 1.65, 0.9, m),
+            (dz) => col(0, 1.2, dz),
+            (dz) => s.box(px + 0.15, py + 1.3, dz, 1.8, 1.65, 0.9, m),
+          ];
+          // ordre de dessin : colonne (au fond), puis four et cheminée, de bas en haut
+          [6, 4, 2, 0, 7, 5, 3, 1].forEach((i) => {
+            const p = seg(t, 0.36 + i * 0.028, 0.42 + i * 0.028) * (1 - back);   // les blocs se lèvent et s'effacent
+            if (p >= 0.99) return;
+            s.a = 1 - p;
+            blocks[i](easeOut(p) * 1.4);
+            s.a = 1;
+          });
+          plume(KX, KY, 4.5, plumeOn);
+          // parcelle vide : contour ambre, onde
+          if (gone > 0) {
+            const a = gone * (0.75 + 0.25 * Math.sin(T * 6));
+            s.box(px, py, 0, PS, PS, 0, { u: 0.84, a: gone * 0.22 });
+            s.path([[px, py, 0.01], [px + PS, py, 0.01], [px + PS, py + PS, 0.01], [px, py + PS, 0.01], [px, py, 0.01]], 1.6, { u: 0.84, a });
+          }
+          const w = seg(t, 0.62, 0.82) * (1 - back);
+          if (w > 0 && w < 1) s.ring([px + PS / 2, py + PS / 2, 0.02], 1.6 + w * 2.6, 'z', 1, { u: 0.84, a: 1 - w });
+        };
+
+        // terrain, parcelles
+        s.box(0, 0, -0.2, 15.2, 11.2, 0.2, 0.26);
+        plots.forEach(([px, py]) => s.box(px, py, 0, PS, PS, 0, 0.36));
+        // unités, du fond vers l'avant
+        plots.forEach(([px, py], k) => s.later(px + py + k * 0.001, () => (k === CLOSE ? closing(px, py) : UNITS[TYPES[k]](px, py))));
+        s.flush();
+
+        // jauge de capacité : 11 segments, celui de l'unité fermée passe à l'ambre puis s'éteint
+        for (let k = 0; k < 11; k++) {
+          const x = 2.25 + k * 1.02;
+          const m = k !== CLOSE ? 0.8 : gone > 0 ? 0.3 : warn > 0 ? { u: 0.84, t: 0.75 + 0.25 * Math.sin(T * 6) } : 0.8;
+          s.box(x, 11.6, 0, 0.9, 0.6, k === CLOSE && gone > 0 ? 0.05 : 0.3, m);
+        }
       },
     },
   };

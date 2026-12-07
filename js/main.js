@@ -122,7 +122,8 @@
   }
 
   /* ---------- Compteurs (IntersectionObserver, pas de ScrollTrigger) ---------- */
-  const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  // d : décimales (data-decimals, « 2.5× ») ; sinon entier, milliers séparés par une espace
+  const fmt = (n, d = 0) => (d ? n.toFixed(d) : Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
   const counters = $$('[data-count]');
   if (!reduceMotion && 'IntersectionObserver' in window) {
     // départ avec le chiffre (tablette, mobile : dans l'ordre de lecture, js/components/sequence.js)
@@ -134,6 +135,8 @@
     }), { rootMargin: '0px 0px -12% 0px' });
     const count = (el) => {
       const target = Number(el.dataset.count);
+      const from = Number(el.dataset.from) || 0;   // valeur de départ (data-from : borne basse d'une fourchette, « 7–10 »)
+      const dec = Number(el.dataset.decimals) || 0;
       const prefix = el.dataset.prefix || '';
       const suffix = el.dataset.suffix || '';
       const t0 = performance.now();
@@ -141,15 +144,16 @@
       const tick = (t) => {
         const k = Math.min(1, (t - t0) / dur);
         const eased = 1 - Math.pow(2, -10 * k); // expo.out
-        el.textContent = prefix + fmt(target * (k === 1 ? 1 : eased)) + suffix;
+        el.textContent = prefix + fmt(from + (target - from) * (k === 1 ? 1 : eased), dec) + suffix;
         if (k < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
     counters.forEach((el) => {
-      // suffixe : data-suffix dans le HTML (« 650 MW »), sinon le « + » final ; préfixe : data-prefix (« ~20 »)
+      // suffixe : data-suffix dans le HTML (« 650 MW »), sinon le « + » final ; préfixe : data-prefix (« ~20 ») ;
+      // départ : data-from (0 par défaut) ; décimales : data-decimals
       if (!('suffix' in el.dataset)) el.dataset.suffix = el.textContent.trim().endsWith('+') ? '+' : '';
-      el.textContent = (el.dataset.prefix || '') + '0' + el.dataset.suffix;
+      el.textContent = (el.dataset.prefix || '') + fmt(Number(el.dataset.from) || 0, Number(el.dataset.decimals) || 0) + el.dataset.suffix;
       cio.observe(el);
     });
   }

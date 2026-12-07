@@ -7,7 +7,8 @@
    Grilles de 24 × 16 sur les pages isométriques du panneau « Industrial scale » (survol : la page entière)
    et sur les cartes de certification de la page About ; vignettes des fichiers de la page Resources (survol : la carte entière) ;
    page Science & Pharma : étapes « Our approach », bénéfices, listes de la section qualité, cartes des projets (clés ph-…) ;
-   page Energy : cartes « Systems & solutions », bénéfice « Lifecycle continuity » (clés en-…).
+   page Energy : cartes « Systems & solutions », bénéfice « Lifecycle continuity » (clés en-…) ;
+   page Chemical & Petrochemical : cartes « Areas of expertise » et projets (clés ch-…).
    Légende des grilles (ARTS) :
      '#' trait (couleur du texte, --ink)        '+' remplissage (gris, --ink-2)
      'o' trait parcouru par le flux (--ink)      '~' fluide parcouru par le flux (gris, --ink-2)
@@ -1096,6 +1097,122 @@
       '########################',
       '.#...#...#...#...#...#..',
     ] },
+    /* --- page Chemical & Petrochemical : cartes « Areas of expertise » et projets --- */
+    // arrêts et grands arrêts : vanne consignée (cadenas de condamnation) ; le flux s'arrête à la vanne, la ligne en aval est isolée
+    'ch-shutdown': { src: [[0, 12]], grid: [
+      '...........###..........',
+      '..........#...#.........',
+      '..........#...#.........',
+      '.........#######........',
+      '.........#+++++#........',
+      '.........#++#++#........',
+      '.........#######........',
+      '............#...........',
+      '............#...........',
+      '.........#..#..#........',
+      '.........##.#.##........',
+      '############.###########',
+      'ooooooooo#######++++++++',
+      '############.###########',
+      '.........##...##........',
+      '.........#.....#........',
+    ] },
+    // maintenance prédictive : capteur de vibrations sur le moteur d'une pompe, signal relevé (onde) ; au survol, le moteur chauffe (thermographie)
+    'ch-predictive': { src: [[0, 3], [3, 7]], grid: [
+      '........................',
+      '..o.......o.......o.....',
+      '.o.o.....o.o.....o.o....',
+      'o...o...o...o...o...o...',
+      '.....o.o.....o.o.....o.o',
+      '......o.......o.......o.',
+      '........................',
+      '...oo...................',
+      '.##########......###....',
+      '.#~~~~~~~~#.....#...#...',
+      '.#~~~~~~~~####.#.....#..',
+      '.#~~~~~~~~#..#.#..+..#..',
+      '.#~~~~~~~~####.#.....#..',
+      '.##########.....#...#...',
+      '..#......#.......###....',
+      '########################',
+    ] },
+    // intervention sur unité en marche : le collecteur continue de tourner ; la dérivation est obturée par un bouchon de glace
+    // (manchon alimenté en azote liquide par le réservoir), coupée en dessous
+    'ch-live': { src: [[0, 2], [18, 6]], grid: [
+      '........................',
+      '########################',
+      'oooooooooooooooooooooooo',
+      '######o#################',
+      '.....#o#................',
+      '.....#o#.........####...',
+      '...#######......#~~~~#..',
+      '...#~~~~~#......#~~~~#..',
+      '...#~~~~~~~~~~~~~~~~~#..',
+      '...#~~~~~#......#~~~~#..',
+      '...#######......#~~~~#..',
+      '.....#.#........#~~~~#..',
+      '.....#.#........#~~~~#..',
+      '................######..',
+      '.....#.#.........#..#...',
+      '.....#.#................',
+    ] },
+    // bouchon cryogénique : l'azote liquide descend du réservoir dans le manchon ; le produit s'arrête au bouchon de glace, la conduite est ouverte en aval
+    'ch-cryo': { src: [[0, 10], [11, 1]], grid: [
+      '..........####..........',
+      '.........#~~~~#.........',
+      '.........#~~~~#.........',
+      '.........#~~~~#.........',
+      '.........##~###.........',
+      '...........~............',
+      '...........~............',
+      '........###~###.........',
+      '........#~~~~~#.........',
+      '#########~~~~~####..####',
+      'oooooooo#~~~~~#.........',
+      '#########~~~~~####..####',
+      '..##....#~~~~~#.....##..',
+      '..##....#######.....##..',
+      '.####..............####.',
+      '........................',
+    ] },
+    // réacteur de polymérisation : moteur et arbre d'agitation (deux mobiles), double enveloppe, alimentation par le piquage du fond supérieur
+    'ch-reactor': { src: [[11, 2], [23, 2]], grid: [
+      '.........#####..........',
+      '..........###...........',
+      '...........o..oooooooooo',
+      '........######o.........',
+      '......##...o..o##.......',
+      '....+#.....o..o..#+.....',
+      '....+#~~~~~o~~~~~#+.....',
+      '....+#~~~~~o~~~~~#+.....',
+      '....+#~~~ooooo~~~#+.....',
+      '....+#~~~~~o~~~~~#+.....',
+      '....+#~~~ooooo~~~#+.....',
+      '.....#~~~~~~~~~~~#......',
+      '......##~~~~~~~##.......',
+      '......#.#######.#.......',
+      '......#.........#.......',
+      '.....###.......###......',
+    ] },
+    // site pétrochimique en exploitation : colonne de distillation, sphère de stockage, torchère ; le flux part de la colonne et monte jusqu'à la flamme
+    'ch-site': { src: [[6, 8]], grid: [
+      '...##..............o....',
+      '..#..#............ooo...',
+      '..#..#.............o....',
+      '..#++#.............o....',
+      '.######............o....',
+      '..#..#.............o....',
+      '..#++#.............o....',
+      '..#..#.............o....',
+      '..#++#oooooooooooooo....',
+      '.######....####....o....',
+      '..#..#....#....#...o....',
+      '..#++#...#......#..o....',
+      '..#..#...#......#..o....',
+      '..#++#....#....#..###...',
+      '..#..#.....####...###...',
+      '########################',
+    ] },
   };
   const KINDS = '.#+o~';   // index = genre du point ; >= 3 : parcouru par le flux
 
@@ -1170,7 +1287,7 @@
     const BG = `rgba(${ink.join(',')},0.08)`;
     const canvas = root.querySelector('canvas');
     const ctx = canvas.getContext('2d');
-    const card = root.closest('.gcard, .xcard, .fbpage, .abcert, .rscard, .phben, .phqual__col, .dccase, .encert') || root;
+    const card = root.closest('.gcard, .xcard, .fbpage, .abcert, .rscard, .phben, .phqual__col, .dccase, .encert, .charea') || root;
     const revealEl = root.closest('[data-reveal]');
 
     let W = 0, H = 0, dpr = 1;
