@@ -102,7 +102,7 @@
   /* ---------- One integrated chain → Steps : les vignettes s'empilent, puis la pile descend la règle (desktop) ----------
      Le visuel collant des Steps (calque 1 dessus) est remonté sur la 1re vignette (.is-linked, css/factory-built.css).
      Quand la rangée arrive au milieu de l'écran, là où le visuel se colle, la section est épinglée avec les Steps
-     (visibles en dessous) et les vignettes 2 à 6 glissent l'une après l'autre sous la première. Les sections
+     (visibles en dessous) et les vignettes 2 à 7 glissent l'une après l'autre sous la première. Les sections
      repartent ensuite : le visuel reste collé et la règle graduée défile derrière lui, un calque par étape. */
   mm.add(DESKTOP, () => {
     const flow = $('[data-chain-flow]');

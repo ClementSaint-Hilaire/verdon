@@ -1,0 +1,311 @@
+/* =========================================================
+   Verdon — page secteur Science & Pharma (Life Sciences & Pharmaceuticals)
+   Intégration Figma (node 25:468, fichier « MCP ») — complète css/style.css et css/data-center.css
+   (gabarit des pages secteur : hero [.dchero], enjeux [.dcgrowth, .dcgrid, .dcard], « Our approach » [.dcapproach],
+    cas d'étude [.dccases, .dccase] ; nav, boutons, package 3D [.pack3d], partenaires, FAQ, CTA et footer : style.css)
+   ========================================================= */
+
+/* en-tête de section : surtitre collé au titre (4 px), centré ; --left : aligné à gauche */
+.phhead { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.phhead--left { align-items: flex-start; gap: 8px; }
+
+/* =========================================================
+   HERO — photo de la salle de traitement (même gabarit que Data center)
+   ========================================================= */
+.phhero .hero__ctas .btn--solid { width: auto; }   /* libellé plus long que TALK WITH US (131 px) */
+/* texte calé sur la rangée de CTA : la colonne prend la largeur des deux boutons (min-content d'une rangée
+   sans retour = somme des boutons), le texte s'aligne sur leurs deux bords ; le titre cède la place si besoin */
+@media (min-width: 992px) {
+  .phhero .dchero__aside { width: min-content; align-items: stretch; }
+  .phhero .dchero__titles { flex-shrink: 1; min-width: 0; }
+}
+
+/* =========================================================
+   OUR EXPERTISE — une hauteur d'écran, trait vertical dessiné à l'entrée ; texte en tertiaire
+   qui passe au primaire lettre après lettre pendant le scroll (js/science-life-and-pharma.js)
+   ========================================================= */
+.phintro {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 128px var(--gutter);
+  background: var(--bg-primary);
+}
+.phintro__inner { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 0 32px; }
+.phintro__inner::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--stroke); transform-origin: top center; }
+.phintro__text { width: 600px; max-width: 100%; text-transform: uppercase; }
+.phintro__text > * + * { margin-top: 1.2em; }   /* ligne vide entre les paragraphes, comme sur la maquette */
+.phintro__title { font: inherit; letter-spacing: inherit; }
+.phintro__char { color: var(--ink-3); transition: color .2s var(--ease-figma); }
+.phintro__char.is-on { color: var(--ink); }
+.phintro__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* =========================================================
+   ENJEUX — composant .dcgrowth de la page Data center ; surtitre au-dessus du titre
+   ========================================================= */
+.phchallenges .dcgrowth__lead { max-width: 624px; }
+
+/* =========================================================
+   WHAT WE DELIVER — section sombre .factory, package 3D « pharma », liste des 6 capacités reliée à la maquette
+   ========================================================= */
+.phsys .btn--solid { min-width: 120px; }
+/* maquette plus large que haute : vue en 5:4 plutôt que carrée (moins de vide au-dessus et en dessous) */
+.phsys .pack3d__view { aspect-ratio: 5 / 4; }
+.phsys .factory__package { margin-top: 32px; }
+/* pas d'indication « Hover a system · Drag to rotate » : bascule points / lisse centrée sous la maquette */
+.phsys .pack3d__mode { left: 0; right: 0; width: max-content; margin: 0 auto; }
+.phcaps {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px;
+}
+.phcap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 0 40px;
+  border-top: 1px solid rgba(255, 255, 255, .18);
+  transition: border-color .4s var(--ease-figma);
+}
+.phcap__title { margin: 0; font: inherit; }
+.phcap__btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; color: var(--light); }
+.phcap__btn:focus-visible { outline: 1px solid var(--light); outline-offset: 6px; }
+/* pastille du système actif (comme les entrées de la nav) */
+.phcap__btn::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--green);
+  opacity: 0; transform: scale(0); transition: opacity .3s var(--ease-figma), transform .45s var(--ease-expo);
+}
+.phcap__num { width: 22px; flex-shrink: 0; font-size: var(--fs-s); letter-spacing: -0.01em; color: var(--light-2); }
+.phcap__name { font-size: var(--fs-l); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; text-transform: uppercase; transition: transform .45s var(--ease-expo); }
+.phcap__text { max-width: 400px; padding-left: 48px; color: var(--light-2); }
+.phcap.is-on { border-color: var(--light); }
+.phcap.is-on .phcap__btn::before { opacity: 1; transform: scale(1); }
+.phcap.is-on .phcap__name { transform: translateX(2px); }
+
+/* =========================================================
+   OUR APPROACH — composant « Our services » couleurs inversées (.dcapproach) ; cartes sans ombre, toutes
+   de la hauteur de la plus haute ; trait vertical en deux segments : hauteur de l'illustration, puis du texte
+   (à la place de .gcard__line et de son trait à longueurs fixes)
+   ========================================================= */
+.phapproach .gcard { padding-left: 40px; box-shadow: none; }   /* 16 + 24 px : place de l'ancien .gcard__line */
+.phapproach .gcard::after { display: none; }                     /* ombre du survol */
+.phapproach .gcard__text { position: relative; }
+.phapproach .gdots::before,
+.phapproach .gcard__text::before {
+  content: ""; position: absolute; left: -24px; top: 0; bottom: 0; width: 1px; background: rgba(0, 0, 0, .2);
+  transform-origin: top center;
+}
+.js .phapproach [data-reveal="card"] .gdots::before { transform: scaleY(0); transition: transform 1.2s cubic-bezier(.87, 0, .13, 1) .15s; }
+.js .phapproach [data-reveal="card"] .gcard__text::before { transform: scaleY(0); transition: transform 1.2s cubic-bezier(.87, 0, .13, 1) .35s; }
+.js .phapproach [data-reveal="card"].is-in .gdots::before,
+.js .phapproach [data-reveal="card"].is-in .gcard__text::before { transform: none; }
+/* desktop : grille d'une rangée (hauteur = carte la plus haute, cartes étirées), posée en bas comme
+   l'alignement flex-end du composant : les cartes débordent toujours vers le haut de la zone utile de 272 px */
+@media (min-width: 992px) {
+  .phapproach .services__cards { display: grid; grid-auto-flow: column; align-items: stretch; align-content: end; }
+}
+
+/* =========================================================
+   KEY BENEFITS — colonne gauche collante, bénéfices à droite : trait, texte, pictogramme en points
+   ========================================================= */
+.phbenefits {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 128px var(--gutter) 64px;
+  background: var(--bg-primary);
+}
+.phbenefits__left {
+  position: sticky;
+  top: 120px;                   /* sous la nav */
+  flex: 1 0 0;
+  min-width: 1px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 64px;
+}
+.phbenefits__right { flex: 1 0 0; min-width: 1px; display: flex; flex-direction: column; gap: 64px; }
+.phben { position: relative; display: flex; align-items: center; gap: 32px; padding: 32px 0 32px 32px; }
+.phben::before {
+  content: ""; position: absolute; left: 0; top: 32px; bottom: 32px; width: 1px; background: rgba(0, 0, 0, .2);
+  transform-origin: top center;
+}
+.js .phben[data-reveal]::before { transform: scaleY(0); transition: transform 1.1s cubic-bezier(.87, 0, .13, 1) calc(var(--d, 0s) + .15s); }
+.js .phben[data-reveal].is-in::before { transform: none; }
+.phben__text { flex: 1 0 0; min-width: 1px; display: flex; flex-direction: column; gap: 8px; padding-right: 57px; }
+.phben__text .p { max-width: 420px; }
+.phben .gdots { width: 120px; height: 80px; }   /* grille 24 × 16 au pas de 5 px (étoile de 72 px sur la maquette) */
+
+/* =========================================================
+   INDUSTRIAL STRENGTH — colonne gauche collante (titre + 6 chiffres clés), texte et carte des sites à droite
+   ========================================================= */
+.phcapacity {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 64px;
+  padding: 64px var(--gutter) 128px;
+  background: var(--bg-primary);
+}
+.phcapacity__left { position: sticky; top: 120px; display: flex; flex-direction: column; gap: 32px; width: 600px; flex-shrink: 0; }
+.phcapacity__title { white-space: nowrap; }
+.phstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 64px; }
+.phstat { display: flex; flex-direction: column; gap: 16px; }
+.phstat__body { display: flex; flex-direction: column; }
+.phstat__num { font-size: var(--fs-3xl); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; white-space: nowrap; }
+.phcapacity__right { flex: 0 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 64px; }
+.phcapacity__intro { display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
+/* carte des sites : composant de la page Contact (grille fine) */
+.phmap { --emap-ink: #a8a7a7; width: 100%; aspect-ratio: 16 / 10; background: var(--bg-secondary); }
+
+/* =========================================================
+   QUALITY WITHOUT COMPROMISE — section sombre ; certifications et documentation en deux cartes
+   ========================================================= */
+.phqual {
+  /* pictogrammes en points en clair sur le fond sombre (js/components/service-dots.js) */
+  --dots-ink: #ffffff;
+  --dots-muted: #8e8d8a;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+  padding: 128px var(--gutter);
+  background: var(--bg-dark);
+  color: var(--light);
+}
+.phqual__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 64px; }
+.phqual__head .h2 { white-space: nowrap; }
+.phqual__intro { flex: 0 1 583px; display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
+.phqual__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.phqual__col {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 48px 64px;
+  background: rgba(255, 255, 255, .04);
+  border-left: 1px solid rgba(255, 255, 255, .18);
+}
+.phqual__col .gdots { width: 144px; height: 96px; }
+.phqual__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.phqual__list li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+  font-size: var(--fs-m);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.phqual__list li::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--light-3);
+  transition: background-color .3s var(--ease-figma), transform .45s var(--ease-expo);
+}
+.phqual__list li:hover::before { background: var(--green); transform: scale(1.35); }
+
+/* =========================================================
+   SELECTED PROJECTS — en-tête centré, carrousel des cas d'étude (.dccases de la page Data center)
+   ========================================================= */
+.phcases__head { margin-bottom: 64px; }
+.phcases__head .btn { margin-top: 16px; }
+.dccases__viewport:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; }
+.phcase { min-height: 480px; }   /* plus hautes que celles de Data center : texte en haut, expertises en bas, pictogramme centré */
+.phcase .dccase__body { align-self: stretch; justify-content: space-between; gap: 48px; }
+.phcase__text { display: flex; flex-direction: column; gap: 16px; }
+.phcase__text .p { max-width: 520px; }
+.phcase__tags { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: var(--fs-s); font-weight: 500; line-height: 1.2; }
+.phcase__label { font-size: var(--fs-xs); font-weight: 400; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+/* illustration en points à la place du visuel à venir de la maquette */
+.phcase__img { display: grid; place-items: center; width: 220px; }
+.phcase__img .gdots { width: 168px; height: 112px; }
+
+/* CTA : libellé long, largeur au contenu (au moins celle de l'autre bouton) */
+.phcta__visit { min-width: 240px; }
+
+/* ---------- Reveal (js/components/reveal.js) ---------- */
+.js [data-reveal="phintro"]::before { transform: scaleY(0); transition: transform 1.3s cubic-bezier(.87, 0, .13, 1); }
+.js [data-reveal="phintro"].is-in::before { transform: none; }
+
+/* =========================================================
+   RESPONSIVE (déduit — pas de maquette tablette/mobile fournie)
+   ========================================================= */
+@media (max-width: 1280px) {
+  .phcapacity__left { width: 540px; }
+  .phstat__num { font-size: 38px; }
+  .phqual__col { padding: 40px; }
+  .phqual__head .h2 { white-space: normal; }
+}
+
+@media (max-width: 1100px) {
+  .phcapacity__left { width: 470px; }
+  .phstat__num { font-size: 32px; }
+  .phben__text { padding-right: 0; }
+  .phqual__col { padding: 32px; }
+}
+
+/* Tablette */
+@media (max-width: 991px) {
+  .phintro { padding: 96px var(--gutter); }
+
+  .phcaps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .phbenefits { flex-direction: column; gap: 48px; padding: 96px var(--gutter) 48px; }
+  .phbenefits__left { position: relative; top: auto; flex: none; width: 100%; padding-right: 0; }
+  .phbenefits__right { flex: none; width: 100%; gap: 32px; }
+
+  .phcapacity { flex-direction: column; padding: 48px var(--gutter) 96px; }
+  .phcapacity__left { position: relative; top: auto; width: 100%; max-width: 600px; }
+  .phcapacity__title { white-space: normal; }
+  .phstat__num { font-size: var(--fs-3xl); }
+  .phcapacity__right { flex: none; width: 100%; }
+
+  .phqual { padding: 96px var(--gutter); gap: 48px; }
+  .phqual__head { flex-direction: column; gap: 32px; }
+  .phqual__intro { flex: none; max-width: 600px; }
+  .phqual__cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+
+  .phcases__head { margin-bottom: 48px; }
+  .phcase { min-height: 420px; }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .phintro { padding: 72px var(--gutter); }
+  .phintro__inner { padding: 0 0 0 20px; }
+
+  .phcaps { grid-template-columns: minmax(0, 1fr); }
+  .phcap { padding: 20px 0 28px; }
+  .phcap__text { padding-left: 38px; }
+
+  .phbenefits { padding-top: 72px; }
+  .phben { flex-direction: column; align-items: flex-start; gap: 20px; padding: 24px 0 24px 20px; }
+  .phben::before { top: 24px; bottom: 24px; }
+  .phben .gdots { order: -1; width: 96px; height: 64px; }
+
+  .phcapacity { padding-bottom: 72px; }
+  .phstats { column-gap: 24px; }
+  .phstat__num { font-size: min(30px, 8vw); }
+  .phmap { aspect-ratio: 1; }
+
+  .phqual { padding: 72px var(--gutter); }
+  .phqual__col { padding: 24px 20px; gap: 24px; }
+  .phqual__list li { font-size: var(--fs-s); }
+
+  .phcase { min-height: 0; }   /* en colonne : hauteur du contenu */
+  .phcase__img { width: 100%; }
+  .phcta__visit { min-width: 160px; white-space: normal; text-align: center; }
+}
