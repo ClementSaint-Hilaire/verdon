@@ -6,7 +6,8 @@
    et les calques du visuel des Steps (grilles de 20 × 25 : la taille est lue dans la grille).
    Grilles de 24 × 16 sur les pages isométriques du panneau « Industrial scale » (survol : la page entière)
    et sur les cartes de certification de la page About ; vignettes des fichiers de la page Resources (survol : la carte entière) ;
-   page Science & Pharma : étapes « Our approach », bénéfices, listes de la section qualité, cartes des projets (clés ph-…).
+   page Science & Pharma : étapes « Our approach », bénéfices, listes de la section qualité, cartes des projets (clés ph-…) ;
+   page Energy : cartes « Systems & solutions », bénéfice « Lifecycle continuity » (clés en-…).
    Légende des grilles (ARTS) :
      '#' trait (couleur du texte, --ink)        '+' remplissage (gris, --ink-2)
      'o' trait parcouru par le flux (--ink)      '~' fluide parcouru par le flux (gris, --ink-2)
@@ -998,6 +999,103 @@
       '.......#######..........',
       '......#.......#.........',
     ] },
+
+    /* --- page Energy : cartes « Systems & solutions », bénéfice « Lifecycle continuity » --- */
+    // gaz : la conduite sort de terre, passe la vanne, le détendeur (dôme) et le compteur
+    'en-gas': { src: [[1, 15]], grid: [
+      '........................',
+      '........................',
+      '............###.........',
+      '...........#+++#........',
+      '...........#####..#####.',
+      '....#####....#....#+++#.',
+      '......#......#....#+++#.',
+      '.....###....###...#...#.',
+      '########################',
+      '#~~~~~~~~~~~~~~~~~~~~~~~',
+      '#~######################',
+      '#~#..###....###...#####.',
+      '#~#+++++++++++++++++++++',
+      '#~#.+.....+.....+.....+.',
+      '#~#...+.....+.....+.....',
+      '#~#.....................',
+    ] },
+    // hydrogène : l'électrolyseur (empilement de cellules) alimente la colonne de purification, puis le stockage
+    'en-h2': { src: [[3, 3]], grid: [
+      '........................',
+      '...oooooooo.............',
+      '...o......o.............',
+      '...o.....#o#.....######.',
+      '########.#~#....#......#',
+      '#+#+#+##.#~#....#.~~~~.#',
+      '#+#+#+##.#~#....#.~~~~.#',
+      '#+#+#+##.#~~oooo~~~~~~.#',
+      '#+#+#+##.#~#....#.~~~~.#',
+      '#+#+#+##.#~#....#.~~~~.#',
+      '#+#+#+##.#~#....#......#',
+      '########.#~#.....######.',
+      '.#....#..###......#..#..',
+      '.#....#...#.......#..#..',
+      '########################',
+      '........................',
+    ] },
+    // utilités : trois réseaux en parallèle (vapeur et sa lyre de dilatation, eau glacée, air), piquages vers les utilisateurs
+    'en-utility': { src: [[0, 4], [0, 6], [0, 8]], grid: [
+      '........................',
+      '.........oooooo.........',
+      '.........o....o.........',
+      '.........o....o.........',
+      'oooooooooo....oooooooooo',
+      '........................',
+      '~~~~~~~~~~~~~~~~~~~~~~~~',
+      '........................',
+      'oooooooooooooooooooooooo',
+      '...o.......o.......o....',
+      '...o.......o.......o....',
+      '..###.....###.....###...',
+      '..#+#.....#+#.....#+#...',
+      '..###.....###.....###...',
+      '........................',
+      '........................',
+    ] },
+    // équipements sous pression : réservoir horizontal sur berceaux, tuyauterie forte épaisseur à brides
+    'en-vessel': { src: [[13, 2]], grid: [
+      '........................',
+      '......###....oooooooooo.',
+      '.......#.....o........o.',
+      '....##############....o.',
+      '..##..............##..o.',
+      '.#..................#.o.',
+      '.#..................#ooo',
+      '.#~~~~~~~~~~~~~~~~~~#ooo',
+      '.#~~~~~~~~~~~~~~~~~~#.o.',
+      '..##~~~~~~~~~~~~~~##..o.',
+      '....##############....o.',
+      '.....##........##.....o.',
+      '....####......####....o.',
+      '....####......####...###',
+      '########################',
+      '........................',
+    ] },
+    // continuité d'exploitation : la disponibilité reste haute, deux arrêts planifiés (repères) et elle repart
+    'en-uptime': { src: [[1, 3]], grid: [
+      '........................',
+      '#.......................',
+      '#.......................',
+      '#oooooo...ooooo...oooooo',
+      '#......o.o.....o.o......',
+      '#.......o.......o.......',
+      '#.......................',
+      '#.......+.......+.......',
+      '#.......................',
+      '#.......+.......+.......',
+      '#......###.....###......',
+      '#......#+#.....#+#......',
+      '#......###.....###......',
+      '#.......................',
+      '########################',
+      '.#...#...#...#...#...#..',
+    ] },
   };
   const KINDS = '.#+o~';   // index = genre du point ; >= 3 : parcouru par le flux
 
@@ -1072,7 +1170,7 @@
     const BG = `rgba(${ink.join(',')},0.08)`;
     const canvas = root.querySelector('canvas');
     const ctx = canvas.getContext('2d');
-    const card = root.closest('.gcard, .xcard, .fbpage, .abcert, .rscard, .phben, .phqual__col, .dccase') || root;
+    const card = root.closest('.gcard, .xcard, .fbpage, .abcert, .rscard, .phben, .phqual__col, .dccase, .encert') || root;
     const revealEl = root.closest('[data-reveal]');
 
     let W = 0, H = 0, dpr = 1;

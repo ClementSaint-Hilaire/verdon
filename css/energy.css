@@ -1,0 +1,196 @@
+/* =========================================================
+   Verdon — page secteur Energy
+   Pas de maquette : composée avec le gabarit des pages secteur (css/data-center.css : hero [.dchero], enjeux
+   [.dcgrowth, .dcgrid, .dcard], scroll horizontal [.dcapproach], cas d'étude [.dccases]) et les composants
+   de Science & Pharma (css/science-life-and-pharma.css : en-têtes [.phhead], bénéfices [.phbenefits],
+   capacité industrielle [.phcapacity, .phstats], en-tête de Selected projects [.phcases__head]) ; nav, boutons, package 3D [.pack3d],
+   partenaires, FAQ, CTA et footer : style.css
+   ========================================================= */
+
+/* =========================================================
+   INDUSTRY CHALLENGES — enjeux des pages secteur ; un chiffre clé en tête de chaque carte
+   ========================================================= */
+.enchallenges .dcgrowth__lead { max-width: 640px; }
+.enchallenges .dcgrowth__lead p + p { margin-top: 1.2em; }
+.enstat {
+  margin-bottom: 4px;
+  font-size: var(--fs-3xl);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;   /* le compteur ne fait pas bouger le texte */
+  white-space: nowrap;
+}
+
+/* =========================================================
+   OUR SCOPE OF INTERVENTION — section sombre .factory, package 3D « energy », légende des 7 systèmes
+   reliée à la maquette (survol, focus ou clic d'un nom = système mis en avant, js/components/package-3d.js)
+   ========================================================= */
+/* site plus large que profond : vue en 3:2 */
+.ensys .pack3d__view { aspect-ratio: 3 / 2; }
+.ensys .factory__package { margin-top: 32px; }
+/* pas d'indication « Hover a system · Drag to rotate » : bascule points / lisse centrée sous la maquette */
+.ensys .pack3d__mode { left: 0; right: 0; width: max-content; margin: 0 auto; }
+.enlegend {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.enlegend__item { border-top: 1px solid rgba(255, 255, 255, .18); transition: border-color .4s var(--ease-figma); }
+.enlegend__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 16px 0 8px;
+  text-align: left;
+  color: var(--light-2);
+  transition: color .3s var(--ease-figma);
+}
+.enlegend__btn:focus-visible { outline: 1px solid var(--light); outline-offset: 4px; }
+.enlegend__num { display: flex; align-items: center; gap: 8px; font-size: var(--fs-s); letter-spacing: -0.01em; }
+/* pastille du système actif (comme les entrées de la nav) */
+.enlegend__num::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--green);
+  opacity: 0; transform: scale(0); margin-right: -14px; transition: opacity .3s var(--ease-figma), transform .45s var(--ease-expo), margin .45s var(--ease-expo);
+}
+.enlegend__name { font-size: var(--fs-s); font-weight: 700; line-height: 1.2; letter-spacing: 0; text-transform: uppercase; }
+.enlegend__item:hover .enlegend__btn, .enlegend__item.is-on .enlegend__btn { color: var(--light); }
+.enlegend__item.is-on { border-color: var(--light); }
+.enlegend__item.is-on .enlegend__num::before { opacity: 1; transform: scale(1); margin-right: 0; }
+
+/* =========================================================
+   SYSTEMS & SOLUTIONS — « Our approach » de Science & Pharma (.phapproach : cartes sans ombre, de même hauteur,
+   trait vertical en deux segments) ; ici sans bouton sous le titre
+   ========================================================= */
+.ensolutions .services__intro .h2 { white-space: nowrap; }
+
+/* =========================================================
+   OUR APPROACH — section sombre ; en-tête (titre à gauche, texte et bouton à droite),
+   puis les deux temps du modèle en quinconce, photo révélée par un masque
+   ========================================================= */
+.enapproach {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 96px;
+  padding: 128px var(--gutter);
+  background: var(--bg-dark);
+  color: var(--light);
+}
+.enapproach__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 64px; }
+.enapproach__head .h2 { white-space: nowrap; }
+.enapproach__intro { flex: 0 1 583px; display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
+.enapproach__steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; align-items: start; }
+.enstep { display: flex; flex-direction: column; gap: 32px; }
+.enstep:nth-child(2) { margin-top: 160px; }   /* quinconce, comme les photos d'Our story (About) */
+.enstep__img { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #2a2926; }
+.enstep__img img { width: 100%; height: 100%; object-fit: cover; }
+.enstep__text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  padding-left: 24px;
+  border-left: 1px solid rgba(255, 255, 255, .18);
+}
+.enstep__num { font-size: var(--fs-s); letter-spacing: -0.01em; color: var(--light-2); }
+.enstep__text .p { max-width: 460px; }
+
+/* =========================================================
+   INDUSTRIAL CAPABILITIES — composant .phcapacity ; à droite : texte et bouton, photo, certifications
+   ========================================================= */
+.encapacity .phcapacity__right { gap: 48px; }
+.encapacity__photo { aspect-ratio: 3 / 2; overflow: hidden; background: var(--bg-secondary); }
+.encapacity__photo img { width: 100%; height: 100%; object-fit: cover; }
+.encert {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 40px 40px;
+  background: var(--bg-secondary);
+  border-left: 1px solid rgba(0, 0, 0, .2);
+}
+.encert__head { display: flex; align-items: center; gap: 24px; }
+.encert__head .gdots { width: 120px; height: 80px; }   /* grille 24 × 16 au pas de 5 px */
+.encert__head .h4 { font-size: var(--fs-l); }
+.encert__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+.encert__list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(0, 0, 0, .12);
+  font-size: var(--fs-m);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.encert__list li::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--ink-3);
+  transition: background-color .3s var(--ease-figma), transform .45s var(--ease-expo);
+}
+.encert__list li:hover::before { background: var(--green); transform: scale(1.35); }
+
+/* =========================================================
+   SELECTED PROJECTS — en-tête seul, sans carrousel (pas encore de projets Energy) : pas de marge sous l'en-tête
+   ========================================================= */
+/* l'espace jusqu'aux partenaires vient de leur propre marge haute ; débordement visible (pas de carrousel à couper) :
+   sans quoi le bouton, décalé de 40 px avant son apparition, sortirait de la section et ne serait jamais vu à l'écran */
+.encases { padding-bottom: 0; overflow: visible; }
+.encases .phcases__head { margin-bottom: 0; }
+
+/* =========================================================
+   RESPONSIVE (déduit — pas de maquette)
+   ========================================================= */
+@media (max-width: 1280px) {
+  .enlegend { column-gap: 16px; }
+  .enapproach__head .h2 { white-space: normal; }
+  .encert { padding: 32px; }
+}
+
+@media (max-width: 1100px) {
+  .enlegend { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 8px; }
+  .enstep:nth-child(2) { margin-top: 96px; }
+}
+
+/* Tablette */
+@media (max-width: 991px) {
+  .ensys .pack3d__view { aspect-ratio: 4 / 3; }
+
+  .enapproach { padding: 96px var(--gutter); gap: 64px; }
+  .enapproach__head { flex-direction: column; gap: 32px; }
+  .enapproach__intro { flex: none; max-width: 600px; }
+  .enapproach__steps { gap: 32px; }
+  .enstep:nth-child(2) { margin-top: 64px; }
+
+  .encert__list { column-gap: 24px; }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .enstat { font-size: 36px; }
+
+  .enlegend { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  .enlegend__btn { padding-top: 12px; }
+
+  .ensolutions .services__intro .h2 { white-space: normal; }
+
+  .enapproach { padding: 72px var(--gutter); }
+  .enapproach__steps { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .enstep { gap: 24px; }
+  .enstep:nth-child(2) { margin-top: 0; }
+  .enstep__text { padding-left: 20px; }
+
+  .encert { padding: 24px 20px; }
+  .encert__head { gap: 16px; }
+  .encert__head .gdots { width: 96px; height: 64px; }
+  .encert__list { grid-template-columns: minmax(0, 1fr); }
+  .encert__list li { font-size: var(--fs-s); }
+}

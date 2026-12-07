@@ -1,9 +1,11 @@
 /* =========================================================
    Composant « Package 3D » — maquette 3D interactive en matrice de points
-   Deux maquettes (MODELS, choisie par la valeur de data-pack3d) :
+   Quatre maquettes (MODELS, choisie par la valeur de data-pack3d) :
    - package : package factory-built (accueil, section Factory built, et page Data center, section One partner),
      d'après « Verdon Factory-Built.html »
    - pharma : process package pharma (page Science & Pharma, section What we deliver), construit par _ref/pharma-3d-build.mjs
+   - energy : installation énergétique gaz / hydrogène / utilités (page Energy, section Our scope of intervention),
+     construite par _ref/energy-3d-build.mjs
    - campus : campus, d'après « Campus Verdon 3D.html » (_ref/campus-3d-source.html) ; plus utilisé
      (data-pack3d="campus" pour le remettre)
    Commun :
@@ -19,7 +21,7 @@
    - bouton « Disable dot matrix » : même passe sans les points (rendu lisse, suréchantillonné 2×)
    - liste HTML des systèmes, facultative ([data-p3d-item="<id>"] dans la même section, voir la page Science & Pharma) :
      son survol, son focus ou un clic sur son bouton font comme la pastille ; l'entrée du système actif reçoit .is-on
-   Balisage attendu : voir .pack3d dans index.html, data-center.html et science-life-and-pharma.html
+   Balisage attendu : voir .pack3d dans index.html, data-center.html, science-life-and-pharma.html et energy.html
    ========================================================= */
 
 /* Par maquette :
@@ -74,6 +76,25 @@ const MODELS = {
       { id: 'hvac', tone: 0.95, name: 'HVAC & utilities', text: 'HVAC systems, freeze-dryer cooling loops and industrial utility networks supporting pharmaceutical production environments.' },
       { id: 'electrical', tone: 1, name: 'Electrical & instrumentation', text: 'Electrical panels, instrumentation and associated connections integrated and wired in our workshops before delivery.' },
       { id: 'maintenance', tone: 1, name: 'Industrial maintenance', text: 'Maintenance services for process equipment and utilities, supporting operational continuity and long-term asset availability.' },
+      { id: 'site', tone: 0.62, context: true },
+    ],
+  },
+  // Contenus : cartes « Systems & solutions » de la page Energy. Géométrie construite par _ref/energy-3d-build.mjs
+  // (installation générique gaz / hydrogène / utilités, un système par carte, dans le même ordre) ;
+  // conteneur de l'électrolyseur du client en décor, plus sombre
+  energy: {
+    src: 'assets/energy-3d.json', bin: 'assets/energy-3d.bin',
+    cell: 3, cellS: 2.5,
+    // vue en 3:2 (css/energy.css) : site plus large que profond
+    view: { az: -32, el: 27, target: [0, 2.2, 0], fit: 1.14, polar: [48, 80], spin: -0.3 },
+    systems: [
+      { id: 'gas', tone: 1, name: 'Gas systems & skids', text: 'Factory-built compression, metering, conditioning and pressure-reduction skids, alongside above-ground and underground gas networks.' },
+      { id: 'hydrogen', tone: 1, name: 'Hydrogen systems', text: 'Integrated hydrogen purification reactors, compression systems and balance-of-plant skids for electrolysis installations.' },
+      { id: 'utilities', tone: 1, name: 'Utility networks', text: 'Engineered distribution networks for chilled water, steam, compressed air, nitrogen and high-pressure pure gases.' },
+      { id: 'vessels', tone: 1, name: 'Pressure vessels & piping', text: 'Pressure equipment and heavy-wall piping manufactured to demanding technical requirements, including P355GH, P460GH and P11 materials.' },
+      { id: 'steel', tone: 1, name: 'Steel structures', text: 'Engineered pipe racks, supporting structures and integrated assemblies designed around transport, lifting and installation constraints.' },
+      { id: 'electrical', tone: 1, name: 'Electrical & instrumentation', text: 'Electrical panels and instrumentation integrated and wired in our workshops before shipment, reducing connection work on site.' },
+      { id: 'maintenance', tone: 1, name: 'Maintenance & asset lifecycle', text: 'Preventive, corrective and predictive maintenance, planned outages and shutdown management throughout the operational life of your installation.' },
       { id: 'site', tone: 0.62, context: true },
     ],
   },

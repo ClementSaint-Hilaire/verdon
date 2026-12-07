@@ -3,6 +3,7 @@
    (nav, intro du hero, Our approach, compteurs, FAQ, CTA + footer : js/main.js ; package 3D : js/components/package-3d.js ;
     cas d'étude : js/components/cases.js)
    - Hero : la photo descend et le contenu s'efface pendant que la section suivante le recouvre
+     (aussi chargé par la page Energy, qui a la même structure : hero puis .dcgrowth)
    ========================================================= */
 (() => {
   'use strict';
