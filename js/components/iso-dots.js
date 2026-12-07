@@ -1,6 +1,6 @@
 /* =========================================================
    Composant « Iso dots » — illustrations isométriques animées en matrice de points
-   (pages Data center et Science & Pharma : visuels des 4 cartes d'enjeux, .dcard__img).
+   (pages Data center, Science & Pharma et Energy : visuels des 4 cartes d'enjeux, .dcard__img).
    Chaque scène est dessinée en projection isométrique 2:1 (pavés éclairés en haut à gauche, tubes, plans)
    dans un petit canvas hors écran d'un pixel par point, puis tramée comme le campus 3D
    (js/components/package-3d.js) : un point par cellule, rayon selon la luminosité du dessin,
@@ -23,6 +23,14 @@
      continuity   continuité : les lignes tournent pendant qu'un module neuf arrive derrière la cloison et se raccorde
      qualify      qualification : chaque soudure s'allume et reçoit son étiquette, sa fiche rejoint le dossier,
                   l'essai de pression monte et le dossier complet est validé
+   Page Energy (cartes « The energy transition… », un chiffre clé par carte) :
+     grid         investissement réseau (+50 %) : la ligne passe de 4 à 6 pylônes, les câbles se tirent jusqu'au poste,
+                  le courant circule et le poste s'allume
+     transformer  délai d'équipement (4 ans) : le calendrier s'allume mois après mois pendant que le transformateur
+                  se construit (plan, cuve, radiateurs et conservateur, traversées), livré en vert
+     overrun      dépassement de coût (80 %) : trois piles de coût montent au-delà du plan du budget (blocs ambre)
+     delay        retard (50 %) : à la date prévue, le bâtiment n'est qu'aux deux tiers ; la barre du temps continue
+                  en ambre jusqu'à +50 % avant la pose du dernier module
    Apparition : quand la carte reçoit .is-in (reveal.js), les points montent du bas.
    La boucle ne tourne que quand l'illustration est à l'écran ; image fixe si prefers-reduced-motion.
    ========================================================= */
@@ -749,6 +757,260 @@
         s.box(DX, DY - 0.18, 0.25, 2.6, 0.18, 3.6, 0.9);
         for (let k = 0; k < n; k++) s.line([DX + 0.35, DY, 3.4 - k * 0.4], [DX + (k % 2 ? 1.7 : 2.2), DY, 3.4 - k * 0.4], 1.3, { u: hue(k), a: fade });
         if (done > 0) s.path([[DX + 1.2, DY, 1.3], [DX + 1.6, DY, 0.85], [DX + 2.45, DY, 2.0]], 1.8, { u: 1, a: done });
+      },
+    },
+
+    /* --- Page Energy : chiffres clés des enjeux du secteur --- */
+
+    /* Grid investment (+50 %) : la ligne haute tension passe de 4 à 6 pylônes ; les deux neufs montent (lilas),
+       les câbles se tirent jusqu'au poste, puis le courant circule et le poste s'allume */
+    grid: {
+      period: 10, still: 0.74,
+      frame: [[-0.8, 6.4, 0], [0.8, 4, 6.6], [25.8, 1.4, 0], [25.8, 6.6, 0], [19, 4, 6.6]],
+      draw(s, t) {
+        const T = s.time;
+        const X = [0.8, 4.4, 8.0, 11.6, 15.2, 18.8], PY = 4, H = 6.2, ARM = 1.9;
+        const GX = 22.2;                                          // portique d'arrivée du poste
+        const fade = 1 - seg(t, 0.88, 0.97);                      // les ouvrages neufs s'effacent en fin de boucle
+        const RISE = [null, null, null, null, [0.06, 0.2], [0.22, 0.36]];
+        const SPAN = [null, null, null, [0.2, 0.3], [0.36, 0.46], [0.46, 0.56]];
+        const flow = seg(t, 0.58, 0.62) * (1 - seg(t, 0.86, 0.9));
+        const OLD = 0.9, WIRE = 0.78, NEWC = { u: 0.05, t: 0.95 };
+        const height = (k) => (RISE[k] ? easeOut(seg(t, ...RISE[k])) : 1);
+        const fresh = (k) => (RISE[k] ? 1 - seg(t, RISE[k][1], RISE[k][1] + 0.1) : 0);
+
+        // emprise de la ligne, massifs
+        s.box(-0.8, 1.6, -0.2, 22, 4.8, 0.2, 0.26);
+        X.forEach((x) => s.box(x - 0.75, PY - 0.75, 0, 1.5, 1.5, 0.12, 0.42));
+
+        // pylône monté par tronçons depuis le sol : k (0 → 1) = part de sa hauteur déjà levée
+        const pylon = (px, k, m) => {
+          const zc = (H + 0.05) * k;
+          if (zc <= 0.05) return;
+          const seg3 = (a, b, w) => {   // trait coupé à la hauteur levée
+            if (a[2] > b[2]) [a, b] = [b, a];
+            if (a[2] > zc) return;
+            const u = b[2] > zc ? (zc - a[2]) / (b[2] - a[2]) : 1;
+            s.line(a, [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u], w, m);
+          };
+          const W = 4.5;
+          for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) seg3([px + dx * 0.6, PY + dy * 0.6, 0], [px + dx * 0.16, PY + dy * 0.16, W], 0.9);
+          for (let i = 0; i < 3; i++) {   // treillis : croix sur les deux faces visibles
+            const z0 = (W * i) / 3, z1 = (W * (i + 1)) / 3, w0 = 0.6 - 0.44 * (i / 3), w1 = 0.6 - 0.44 * ((i + 1) / 3);
+            seg3([px + w0, PY - w0, z0], [px + w1, PY + w1, z1], 0.55);
+            seg3([px + w0, PY + w0, z0], [px + w1, PY - w1, z1], 0.55);
+            seg3([px - w0, PY + w0, z0], [px + w1, PY + w1, z1], 0.55);
+            seg3([px + w0, PY + w0, z0], [px - w1, PY + w1, z1], 0.55);
+          }
+          seg3([px - 0.16, PY, W], [px, PY, H], 0.9); seg3([px + 0.16, PY, W], [px, PY, H], 0.9);
+          for (const z of [0.74, 0.92]) {
+            if (H * z > zc) continue;
+            s.line([px, PY - ARM, H * z], [px, PY + ARM, H * z], 1.1, m);                            // consoles
+            for (const d of [-ARM, ARM]) s.line([px, PY + d, H * z], [px, PY + d, H * z - 0.45], 0.7, m);   // isolateurs
+          }
+        };
+        // points d'accrochage des 4 conducteurs (et du câble de garde)
+        const hooks = (px) => [[px, PY - ARM, H * 0.74 - 0.45], [px, PY + ARM, H * 0.74 - 0.45], [px, PY - ARM, H * 0.92 - 0.45], [px, PY + ARM, H * 0.92 - 0.45]];
+        const at = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u - 1.8 * u * (1 - u)];   // chaînette
+        const cable = (a, b, p, m) => {
+          if (p <= 0) return;
+          const pts = [];
+          for (let i = 0; i <= 10; i++) pts.push(at(a, b, (p * i) / 10));
+          s.path(pts, 0.85, m);
+        };
+
+        for (let k = 0; k < X.length; k++) {
+          const isNew = !!RISE[k];
+          s.a = isNew ? fade : 1;
+          pylon(X[k], height(k), OLD);
+          if (fresh(k) > 0) { s.a = (isNew ? fade : 1) * fresh(k); pylon(X[k], height(k), NEWC); }
+          // portée k → k + 1 (ou vers le portique du poste)
+          const to = k + 1 < X.length ? hooks(X[k + 1]) : hooks(GX);
+          const p = SPAN[k] ? seg(t, ...SPAN[k]) : 1;
+          s.a = SPAN[k] ? fade : 1;
+          hooks(X[k]).forEach((a, i) => {
+            const b = to[i];
+            cable(a, b, p, SPAN[k] && p < 1 ? NEWC : WIRE);
+            // courant : impulsions qui avancent dans le sens de la ligne, au dégradé (lilas → vert vers le poste)
+            if (flow > 0 && p >= 1) for (let q = 0; q < 2; q++) {
+              const u = (T * 0.55 + q / 2 + i * 0.13) % 1;
+              s.path([at(a, b, u), at(a, b, Math.min(1, u + 0.12))], 1.3, { u: (k + u) / 6, a: flow * s.a });
+            }
+          });
+        }
+        s.a = 1;
+        // poste : plateforme, portique d'arrivée, deux transformateurs, balise
+        s.box(21.4, 1.4, -0.2, 4.4, 5.2, 0.2, 0.32);
+        for (const d of [-ARM, ARM]) s.line([GX, PY + d, 0], [GX, PY + d, H * 0.92], 1.1, 0.85);
+        for (const z of [0.74, 0.92]) s.line([GX, PY - ARM, H * z], [GX, PY + ARM, H * z], 1.1, 0.85);
+        const lit = flow > 0 ? flow : 0;
+        for (const y of [2.0, 4.4]) {
+          s.box(23.2, y, 0, 2.2, 1.6, 1.8, 0.86);
+          for (let i = 0; i < 3; i++) s.line([23.6 + i * 0.6, y + 0.8, 1.8], [23.6 + i * 0.6, y + 0.8, 2.5], 0.8, 0.95);
+          if (lit > 0) s.box(23.2, y, 0, 2.2, 1.6, 1.8, { u: 1, a: lit * 0.35 });
+        }
+        s.tube([25.4, 6.3, 0], [25.4, 6.3, 2.6], 0.07, 0.8);
+        s.box(25.25, 6.15, 2.6, 0.3, 0.3, 0.3, lit > 0 ? { u: 1, t: 0.6 + 0.4 * lit * (0.75 + 0.25 * Math.sin(T * 6)) } : 0.45);
+      },
+    },
+
+    /* Equipment lead time (4 ans) : le calendrier de 4 × 12 mois s'allume mois après mois pendant que le
+       transformateur de puissance se construit (plan, cuve, radiateurs et conservateur, traversées) ; livré en vert */
+    transformer: {
+      period: 10, still: 0.86,
+      frame: [[0.2, 9.9, 0], [3.2, 0.8, 0], [16.2, 6.8, 0], [16.2, 9.9, 0], [4.6, 1.6, 4.3]],
+      draw(s, t) {
+        const fade = 1 - seg(t, 0.92, 0.99);
+        const M = 48 * seg(t, 0.04, 0.74);                 // mois écoulés
+        const yr = M / 12;
+        const done = seg(t, 0.75, 0.79) * fade;
+        const YEAR = [0.05, 0.42, 0.7, 0.84];              // teinte de chaque année dans le dégradé
+
+        // massif, puis le transformateur, année après année
+        s.box(3.2, 0.8, -0.3, 6.6, 4.6, 0.3, 0.3);
+        const TX = 4.3, TY = 1.5, TW = 3.4, TD = 2.6, TH = 2.3;
+        const y1 = seg(yr, 0.1, 1), y2 = seg(yr, 1, 2), y3 = seg(yr, 2, 3), y4 = seg(yr, 3, 4);
+        s.a = fade;
+        // année 1 : le plan (arêtes du volume tracées en lilas)
+        if (y1 > 0 && y2 < 1) {
+          const k = easeOut(y1), m = { u: YEAR[0], a: 1 - seg(y2, 0.3, 1) };
+          const X1 = TX + TW, Y1 = TY + TD, Z = TH * k;
+          s.path([[TX, Y1, 0], [X1, Y1, 0], [X1, TY, 0]], 0.8, m);
+          s.path([[TX, Y1, 0], [TX, Y1, Z], [X1, Y1, Z], [X1, Y1, 0]], 0.8, m);
+          s.path([[X1, Y1, Z], [X1, TY, Z], [X1, TY, 0]], 0.8, m);
+          s.path([[TX, Y1, Z], [TX, TY, Z], [X1, TY, Z]], 0.8, m);
+        }
+        // année 2 : la cuve monte
+        if (y2 > 0) s.box(TX, TY, 0, TW, TD, TH * easeOut(y2), 0.92);
+        // année 3 : radiateurs (glissent depuis l'avant), conservateur
+        if (y3 > 0) {
+          const off = (1 - easeOut(seg(y3, 0, 0.7))) * 1.6, a = clamp(y3 * 3);
+          s.a = fade * a;
+          for (let j = 0; j < 3; j++) s.box(TX + TW + off, TY + 0.3 + j * 0.8, 0.35, 0.4, 0.22, 1.7, 0.8);
+          for (let i = 0; i < 4; i++) s.box(TX + 0.35 + i * 0.8, TY + TD + off, 0.35, 0.22, 0.4, 1.7, 0.8);
+          const c = seg(y3, 0.5, 1);
+          if (c > 0) {
+            s.a = fade * c;
+            s.box(TX + 0.45, TY + 0.3, TH, 0.22, 0.22, 0.45, 0.8);
+            s.tube([TX + 0.4, TY + 0.42, TH + 0.55], [TX + 2.8, TY + 0.42, TH + 0.55], 0.32, 0.88);
+          }
+        }
+        // année 4 : traversées
+        if (y4 > 0) {
+          s.a = fade;
+          for (let i = 0; i < 3; i++) {
+            const h = easeOut(seg(y4, i * 0.2, 0.4 + i * 0.2)) * 0.9;
+            if (h > 0.02) s.tube([TX + 1.0 + i * 0.75, TY + 1.7, TH], [TX + 1.0 + i * 0.75, TY + 1.7, TH + h], 0.14, 0.95);
+          }
+        }
+        // livré : voile vert sur la cuve, onde au sol
+        if (done > 0) s.box(TX, TY, 0, TW, TD, TH, { u: 1, a: done * 0.4 });
+        const w = seg(t, 0.75, 0.9);
+        if (w > 0 && w < 1) s.ring([TX + TW / 2, TY + TD / 2, 0.02], 2.4 + w * 2.5, 'z', 1, { u: 1, a: (1 - w) * fade });
+        s.a = 1;
+
+        // calendrier : 4 années de 12 mois, allumés mois après mois (vert à la livraison)
+        for (let k = 0; k < 4; k++) {
+          const x0 = 0.3 + k * 4.05;
+          s.box(x0, 6.8, -0.2, 3.8, 3.1, 0.2, 0.28);
+          for (let i = 0; i < 12; i++) {
+            const m = k * 12 + i, x = x0 + 0.2 + (i % 4) * 0.9, y = 7.0 + Math.floor(i / 4) * 0.95;
+            const lit = clamp(M - m) * fade;
+            s.box(x, y, 0, 0.72, 0.75, 0.12, 0.5);
+            if (lit > 0) s.box(x, y, 0, 0.72, 0.75, 0.12 + 0.18 * lit, { u: done > 0 ? YEAR[k] + (1 - YEAR[k]) * done : YEAR[k], a: lit });
+          }
+        }
+      },
+    },
+
+    /* Cost overruns (80 %) : trois projets, le coût monte bloc après bloc ; au-dessus du plan du budget,
+       les blocs passent à l'ambre (+60 %, +100 %, +80 % : 80 % en moyenne), une onde marque le dépassement */
+    overrun: {
+      period: 9, still: 0.72,
+      frame: [[-0.2, 6.4, 0], [0.8, 0.8, 0], [14.4, 0.8, 0], [14.4, 6.4, 0], [5.4, 2, 5.7]],
+      draw(s, t) {
+        const T = s.time;
+        const B = 5, BH = 0.55, BUD = B * BH;                // budget : 5 blocs
+        const STACKS = [[0.8, 8], [5.4, 10], [10, 9]];       // x, blocs réels
+        const fade = 1 - seg(t, 0.86, 0.96);
+        let g = 0;
+        const blocks = [];
+        STACKS.forEach(([x, n]) => {
+          for (let j = 0; j < n; j++) {
+            const a0 = 0.04 + g++ * 0.023, p = seg(t, a0, a0 + 0.05);
+            if (p > 0) blocks.push({ x, j, p, a0, z: j * BH + (1 - easeOut(p)) * 1.6 });
+          }
+        });
+        const block = ({ x, j, p, z }) => {
+          s.a = clamp(p * 2) * fade;
+          const over = j >= B;
+          s.box(x, 2, z, 3.2, 3.2, BH * 0.86, over ? { u: 0.84, t: 0.78 + 0.22 * (0.5 + 0.5 * Math.sin(T * 6 + j)) } : 0.9);
+          s.a = 1;
+        };
+        s.box(-0.2, 0.8, -0.2, 14.6, 5.6, 0.2, 0.28);
+        STACKS.forEach(([x]) => s.box(x - 0.15, 1.85, 0, 3.5, 3.5, 0, 0.45));   // emprise de chaque projet
+        // dessous du plan du budget, plan (translucide, bord tracé), puis le dépassement
+        blocks.filter((b) => b.z < BUD).forEach(block);
+        s.poly([[-0.2, 0.8, BUD], [14.4, 0.8, BUD], [14.4, 6.4, BUD], [-0.2, 6.4, BUD]], { u: 0.05, a: 0.3 });
+        s.path([[-0.2, 0.8, BUD], [14.4, 0.8, BUD], [14.4, 6.4, BUD], [-0.2, 6.4, BUD], [-0.2, 0.8, BUD]], 1, { u: 0.05, a: 0.9 });
+        blocks.filter((b) => b.z >= BUD).forEach(block);
+        // onde quand le premier bloc de trop se pose sur la pile
+        blocks.filter((b) => b.j === B).forEach(({ x, a0 }) => {
+          const w = seg(t, a0 + 0.05, a0 + 0.2);
+          if (w > 0 && w < 1) s.ring([x + 1.6, 3.6, BUD], 2 + w * 1.8, 'z', 1, { u: 0.84, a: (1 - w) * fade });
+        });
+      },
+    },
+
+    /* Project delays (50 %) : le temps avance sur la frise ; à la date prévue (fanion), le bâtiment n'est
+       qu'aux deux tiers ; la barre continue en ambre jusqu'à +50 %, puis le dernier module se pose (balise verte) */
+    delay: {
+      period: 10, still: 0.8,
+      frame: [[-0.2, 8.8, 0], [5.4, 0.4, 0], [17.8, 6.4, 0], [17.8, 8.8, 0], [5.6, 0.8, 5.1]],
+      draw(s, t) {
+        const T = s.time;
+        const fade = 1 - seg(t, 0.9, 0.98);
+        const PLAN = 10, REAL = 15, XA = 0.4;               // fin prévue, fin réelle (+50 %), départ de la frise
+        const L = REAL * seg(t, 0.04, 0.76);                // temps écoulé
+        const late = seg(L, PLAN, PLAN + 0.4);
+        const done = seg(t, 0.77, 0.8) * fade;
+
+        // chantier : dalle, 8 modules (4 niveaux × 2), posés au rythme de l'avancement
+        s.box(5.2, 0.4, -0.2, 7.0, 4.2, 0.2, 0.3);
+        const built = (L / REAL) * 8;
+        for (let j = 0; j < 8; j++) {
+          const p = clamp((built - j) * 1.4) * fade;
+          if (p <= 0) continue;
+          const lv = j >> 1, x = 5.5 + (j & 1) * 3.25, z = lv * 1.15 + (1 - easeOut(p)) * 1.8;
+          s.a = clamp(p * 2);
+          s.box(x, 0.8, z, 3.0, 3.2, 1.0, j >= 6 && late > 0 ? 0.86 : 0.9);
+          s.box(x + 0.4, 4.0, z + 0.3, 2.2, 0, 0.4, 0.55);   // baies en façade (dessus seul : marquage)
+          s.a = 1;
+        }
+        // balise au sommet, une fois le dernier module posé : verte à l'achèvement
+        if (built >= 7.9 && fade > 0) {
+          s.a = fade;
+          s.tube([11.4, 1.4, 4.6], [11.4, 1.4, 5.4], 0.06, 0.8);
+          s.box(11.25, 1.25, 5.4, 0.3, 0.3, 0.3, done > 0 ? { u: 1, t: 0.6 + 0.4 * done * (0.75 + 0.25 * Math.sin(T * 6)) } : 0.45);
+          s.a = 1;
+        }
+        const w = seg(t, 0.77, 0.92);
+        if (w > 0 && w < 1) s.ring([8.7, 2.5, 0.02], 2.6 + w * 2.5, 'z', 1, { u: 1, a: (1 - w) * fade });
+
+        // frise : bande au sol, graduations
+        s.box(-0.2, 6.4, -0.2, 18, 2.4, 0.2, 0.28);
+        for (let x = XA; x <= XA + REAL + 0.01; x += 1) s.box(x - 0.06, 8.35, 0, 0.12, 0.3, 0, 0.62);
+        // fanion de la date prévue : vert, puis ambre une fois dépassée
+        const fx = XA + PLAN, fy = 6.6, flap = Math.sin(T * 5) * 0.15;
+        s.tube([fx, fy, 0], [fx, fy, 3.4], 0.08, 0.85);
+        s.poly([[fx, fy, 3.4], [fx + 1.8, fy, 3.05 + flap], [fx, fy, 2.7]], { u: late > 0 ? 0.84 : 1 }, 0.95);
+        const r = seg(L, PLAN, PLAN + 2.5);
+        if (r > 0 && r < 1) s.ring([fx, 7.5, 0.02], 1 + r * 2.5, 'z', 1, { u: 0.84, a: 1 - r });
+        // barre du temps écoulé : blanche jusqu'à la date prévue, ambre au-delà
+        s.a = fade;
+        if (L > 0.05) s.box(XA, 6.9, 0, Math.min(L, PLAN), 1.2, 0.5, 0.92);
+        if (L > PLAN) s.box(XA + PLAN, 6.9, 0, L - PLAN, 1.2, 0.5, { u: 0.84, t: 0.85 + 0.15 * Math.sin(T * 6) });
+        s.a = 1;
       },
     },
   };
