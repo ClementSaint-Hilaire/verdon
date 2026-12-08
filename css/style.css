@@ -230,7 +230,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .nav__item:hover .nav__dot, .nav__item:focus-visible .nav__dot, .nav__item.is-active .nav__dot { opacity: 1; transform: scale(1); }
 .nav__item:hover .nav__label { transform: translateX(2px); }
 
-/* Sous-menu SECTORS (Figma 1:22) : se déplie dans la liste au clic, retrait de 32 px.
+/* Sous-menus SECTORS (Figma 1:22) et CAREERS (même système) : se déplient dans la liste au clic, retrait de 32 px ;
+   un seul ouvert à la fois (un clic ailleurs referme l'autre, js/components/nav.js).
    Hauteur animée par grid-template-rows (0fr → 1fr) ; replié = masqué, donc hors du parcours clavier.
    visibility: inherit à l'ouverture : reste masqué si la liste ou le panneau l'est.
    Tant qu'il est ouvert, les autres entrées passent en encre secondaire (60 %). */
@@ -254,9 +255,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   transition: opacity .5s var(--ease-figma) calc(.08s + var(--j) * 40ms), translate .7s var(--ease-expo) calc(.08s + var(--j) * 40ms);
 }
 .nav__group.is-expanded > .nav__item .nav__dot { opacity: 1; transform: scale(1); }
-.nav__menu > .nav__item { transition: color .3s var(--ease-figma); }
+.nav__menu > .nav__item, .nav__menu > .nav__group > .nav__item { transition: color .3s var(--ease-figma); }
+/* autres entrées, y compris le bouton de l'autre sous-menu (SECTORS / CAREERS) */
 .nav__menu:has(> .is-expanded) > .nav__item:not(:hover),
-.nav__plist:has(> .is-expanded) > .nav__item:not(:hover) { color: color-mix(in srgb, currentColor 60%, transparent); }
+.nav__plist:has(> .is-expanded) > .nav__item:not(:hover),
+.nav__menu:has(> .is-expanded) > .nav__group:not(.is-expanded) > .nav__item:not(:hover),
+.nav__plist:has(> .is-expanded) > .nav__group:not(.is-expanded) > .nav__item:not(:hover) { color: color-mix(in srgb, currentColor 60%, transparent); }
 
 /* Repli (scroll) : les libellés s'effacent de bas en haut, puis les pastilles se dessinent.
    Le 1er libellé occupe la ligne des pastilles : il remonte de 8 px (hors de la ligne) et a presque disparu
@@ -1028,7 +1032,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
    (hauteur animée par grid-template-rows 0fr → 1fr, retrait de 32 px, cascade --j) ; chevron retourné quand il est ouvert,
    les autres entrées passent à 60 %. Replié = masqué, donc hors du parcours clavier. */
 .mnav__group { display: flex; flex-direction: column; align-items: flex-start; }
-.mnav__toggle { display: inline-flex; align-items: center; gap: 8px; letter-spacing: inherit; text-align: left; }
+.mnav__toggle { display: inline-flex; align-items: center; gap: 8px; letter-spacing: inherit; text-align: left; transition: color .3s var(--ease-figma); }
 .mnav__chev { width: 24px; height: 24px; transition: transform .5s var(--ease-expo); }
 .mnav__group.is-expanded .mnav__chev { transform: rotate(180deg); }
 .mnav__sub {
@@ -1050,7 +1054,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   opacity: 1; translate: none;
   transition: opacity .5s var(--ease-figma) calc(.08s + var(--j) * 40ms), translate .7s var(--ease-expo) calc(.08s + var(--j) * 40ms);
 }
-.mnav__links:has(> .is-expanded) > a { color: color-mix(in srgb, currentColor 60%, transparent); }
+.mnav__links:has(> .is-expanded) > a,
+.mnav__links:has(> .is-expanded) > .mnav__group:not(.is-expanded) > .mnav__toggle { color: color-mix(in srgb, currentColor 60%, transparent); }
 
 /* ---------- Composant Reveal (js/components/reveal.js) ----------
    États initiaux posés seulement si le JS tourne (.js). Transitions 100 % CSS :

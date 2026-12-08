@@ -9,7 +9,8 @@
    - Envoi : tant qu'aucun service n'est branché (attribut action du <form>), la messagerie du visiteur
      s'ouvre avec un e-mail prérempli adressé à data-mailto. Avec un action, envoi classique.
    - [data-copy] : l'adresse est copiée dans le presse-papiers au clic, confirmée par un toast
-     (messagerie à défaut, si la copie est refusée).
+     (messagerie à défaut, si la copie est refusée). Aussi chargé par la page Careers pour cela seul
+     (carte des contacts sous le formulaire de candidature : sans .ctbody ni [data-contact-form], le reste ne fait rien).
    - Chargement : apparitions du haut vers le bas (voir plus bas).
    ========================================================= */
 (() => {

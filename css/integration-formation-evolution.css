@@ -1,0 +1,626 @@
+/* =========================================================
+   Verdon — page « Intégration, formation & évolution » (/careers/integration-formation-evolution,
+   integration-formation-evolution.html)
+   Support interactif des entretiens : 8 sections, 15 diapositives en défilement 100 % horizontal.
+   Gabarit des diapositives, dock, sommaire, mise à l'échelle (--u) : css/work-at-verdon.css (même moteur,
+   js/work-at-verdon.js). Ici, les composants propres à la page :
+   - frise fixe des 6 étapes (.ifrail) et diapositives d'étape (.ifstep) ;
+   - vue d'ensemble de la première année (.ifyear) ;
+   - constellation de l'accompagnement (.ifwho) ;
+   - pôles de la Verdon Academy en onglets (.ifacad, .ifpole) et boucle des formations (.ifloop) ;
+   - embranchement des évolutions (.ifbranch), trajectoires (.ifstory), engagement réciproque (.ifdeal).
+   ========================================================= */
+
+/* Mesures partagées par la frise (hors du conteneur .wv) et les diapositives d'étape */
+.ifbody {
+  --if-u: clamp(0.6px, min(100vw / 1440, 100vh / 860), 1.6px);
+  --if-rail-top: max(76px, calc(var(--if-u) * 96));
+  --if-rail-h: max(50px, calc(var(--if-u) * 60));
+}
+
+/* petits libellés en capitales (temps forts, exemples de formation…) */
+.iflabel {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 calc(var(--u) * 12);
+  font-size: var(--t-cap); font-weight: 700; line-height: 1.2; text-transform: uppercase; letter-spacing: .02em;
+}
+
+/* =========================================================
+   01 — HERO : surtitre en fil d'Ariane, promesse en clair
+   ========================================================= */
+.ifcrumb a { border-bottom: 1px solid var(--light-3); transition: border-color .3s var(--ease-figma); }
+.ifcrumb a:hover, .ifcrumb a:focus-visible { border-color: currentColor; }
+.ifcrumb__sep { color: var(--light-3); }
+.ifhero__promise { font-weight: 700; color: var(--fg); }
+.ifhero .wvhero__bg img { object-position: 50% 30%; }
+/* photo claire à droite : on assombrit aussi ce côté, sous le texte */
+.ifhero .wvhero__bg::after {
+  background:
+    linear-gradient(0deg, rgba(0, 0, 0, .8) 0%, rgba(0, 0, 0, 0) 62%),
+    linear-gradient(90deg, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .18) 42%, rgba(0, 0, 0, .32) 62%, rgba(0, 0, 0, .7) 100%);
+}
+/* invitation à défiler : en haut à droite (le texte de droite occupe la mi-hauteur) */
+.ifhero .wvhint { top: calc(var(--pad-t) + var(--u) * 8); }
+
+/* =========================================================
+   02 — VUE D'ENSEMBLE : courbe de l'autonomie, 6 étapes, suivi RH
+   ========================================================= */
+.ifyear { --H: calc(var(--u) * 150); display: flex; flex-direction: column; }
+.ifyear__chart { position: relative; height: var(--H); }
+.ifyear__curve { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ifyear__line { fill: none; stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+/* arrivée : la courbe se trace de gauche à droite (clip, le pointillé n'aime pas vector-effect) */
+.js .wvslide:not(.is-in) .ifyear__curve { clip-path: inset(0 100% 0 0); }
+.js .wvslide.is-in .ifyear__curve { clip-path: inset(0 -2% 0 0); transition: clip-path 2.4s cubic-bezier(.45, 0, .55, 1) .5s; }
+.ifyear__tag {
+  position: absolute; font-size: var(--t-cap); font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
+  transition: opacity .8s var(--ease-figma);
+}
+.ifyear__tag--start { left: calc(var(--u) * 18); bottom: calc(var(--u) * 26); color: var(--mute); }
+.ifyear__tag--end { right: 0; top: calc(var(--u) * -26); display: inline-flex; align-items: center; gap: 6px; }
+.ifyear__tag--end::after { content: "↗"; color: var(--green); }
+.js .wvslide:not(.is-in) .ifyear__tag { opacity: 0; }
+.js .wvslide.is-in .ifyear__tag--end { transition-delay: 2.6s; }
+
+.ifyear__steps {
+  position: relative;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0; padding: 0; list-style: none;
+  border-top: 1px solid var(--fg);
+}
+.ifyear__step { position: relative; }
+.ifyear__step a {
+  position: relative;
+  display: flex; flex-direction: column; gap: calc(var(--u) * 8);
+  height: 100%;
+  padding: calc(var(--u) * 22) calc(var(--u) * 22) calc(var(--u) * 16) calc(var(--u) * 14);
+  transition: background .35s var(--ease-figma), opacity .35s var(--ease-figma);
+}
+/* point posé sur la courbe (--y : hauteur relative dans le graphique), relié à l'axe par un pointillé */
+.ifyear__dot {
+  position: absolute; left: -6px; top: calc(var(--H) * (var(--y) - 1) - 6px);
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--bg-primary); border: 1.5px solid var(--fg);
+  transition: transform .45s var(--ease-expo), background .45s var(--ease-figma), border-color .45s var(--ease-figma);
+}
+.ifyear__step a::before {
+  content: ""; position: absolute; left: 0; top: calc(var(--H) * (var(--y) - 1) + 6px); height: calc(var(--H) * (1 - var(--y)) - 6px);
+  border-left: 1px dashed var(--line);
+}
+.ifyear__step a::after { content: ""; position: absolute; left: -4px; top: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--fg); }
+.ifyear__when { font-size: var(--t-cap); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: var(--mute); }
+.ifyear__title { font-size: var(--t-h-s); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.ifyear__go {
+  margin-top: auto; padding-top: calc(var(--u) * 6);
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: var(--t-cap); text-transform: uppercase; letter-spacing: .02em; color: var(--mute);
+  transition: color .3s var(--ease-figma);
+}
+.ifyear__go::after { content: "→"; transition: transform .4s var(--ease-expo); }
+.ifyear__step a:hover, .ifyear__step a:focus-visible { background: var(--surface); }
+.ifyear__step a:hover .ifyear__go, .ifyear__step a:focus-visible .ifyear__go { color: var(--fg); }
+.ifyear__step a:hover .ifyear__go::after { transform: translateX(3px); }
+.ifyear__step a:hover .ifyear__dot, .ifyear__step a:focus-visible .ifyear__dot { transform: scale(1.5); background: var(--green); border-color: var(--green); }
+.ifyear__step a:focus-visible { outline: 1px solid var(--fg); outline-offset: -1px; }
+.ifyear__steps:hover .ifyear__step a:not(:hover) { opacity: .45; }
+/* arrivée : chaque étape après le passage de la courbe */
+.js .wvslide:not(.is-in) .ifyear__step { opacity: 0; }
+.js .wvslide.is-in .ifyear__step { animation: wv-rise .9s var(--ease-expo) calc(.6s + var(--k) * .35s) backwards; }
+
+.ifyear__hr { display: flex; flex-direction: column; gap: calc(var(--u) * 14); margin-top: calc(var(--u) * 18); }
+.ifyear__hr-track {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  height: 0; border-top: 1px dashed var(--line);
+}
+.ifyear__hr-track i { width: 9px; height: 9px; margin: -5px 0 0 -4px; border-radius: 50%; }
+.ifyear__hr-track i.is-on { background: var(--green); }
+.ifyear__hr .wvtext { max-width: calc(var(--u) * 900); color: var(--mute); }
+.ifyear__hr-label {
+  display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; padding: 2px 8px 2px 6px; vertical-align: 1px;
+  font-size: var(--t-cap); font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
+  background: var(--fg); color: var(--bg-primary);
+}
+.ifyear__hr-label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+/* =========================================================
+   FRISE DES ÉTAPES : fixe pendant le passage des 6 diapositives d'étape
+   (découpe et remplissage posés par js/integration-formation-evolution.js : clip-path, --q de 0 à 1)
+   ========================================================= */
+.ifrail {
+  --u: var(--if-u);
+  --g: max(32px, calc(var(--u) * 72));
+  --t-cap: max(11px, calc(var(--u) * 12));
+  --line: rgba(28, 27, 25, .16);
+  position: fixed; left: 0; right: 0; top: var(--if-rail-top); z-index: 30;
+  height: var(--if-rail-h);
+  padding: 0 var(--g);
+  color: var(--ink);
+  visibility: hidden;
+  transition: opacity .28s var(--ease-figma);
+}
+.ifrail[inert] { pointer-events: none; }
+.wv.is-cut ~ .ifrail { opacity: 0; }   /* saut lointain : la frise s'efface avec la présentation */
+.ifrail__in {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--u) * 48);
+  height: 100%;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.ifrail__title, .ifrail__count {
+  display: flex; align-items: center; gap: 8px;
+  font-size: var(--t-cap); text-transform: uppercase; letter-spacing: .02em; white-space: nowrap;
+}
+.ifrail__title { color: var(--ink-2); }
+.ifrail__title-num { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink); }
+.ifrail__title-num::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.ifrail__count { gap: 0; font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.ifrail__count [data-if-rail-num] { font-weight: 700; }
+.ifrail__total { color: var(--ink-2); }
+.ifrail__now { display: none; }
+
+.ifrail__list {
+  position: relative;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0; padding: 0; list-style: none;
+}
+/* trait de la frise (du 1er au dernier point) et son remplissage */
+.ifrail__list::before, .ifrail__list::after {
+  content: ""; position: absolute; left: calc(100% / 12); right: calc(100% / 12); top: 9px; height: 1px;
+}
+.ifrail__list::before { background: var(--line); }
+.ifrail__list::after {
+  background: linear-gradient(90deg, var(--lilac) 0%, var(--peach) 60%, var(--amber) 80%, var(--green) 100%);
+  transform-origin: left center; transform: scaleX(var(--q, 0));
+}
+.ifrail__item {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 3px 4px;
+  font-size: var(--t-cap); line-height: 1.2; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap;
+  color: var(--ink-2);
+  transition: color .3s var(--ease-figma);
+}
+.ifrail__dot {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--bg-secondary); border: 1.5px solid var(--ink-2);
+  transition: transform .5s var(--ease-expo), background .4s var(--ease-figma), border-color .4s var(--ease-figma);
+}
+.ifrail__item.is-done .ifrail__dot { background: var(--ink); border-color: var(--ink); transform: scale(.7); }
+.ifrail__item.is-active { color: var(--ink); font-weight: 700; }
+.ifrail__item.is-active .ifrail__dot { background: var(--green); border-color: var(--green); transform: scale(1.25); box-shadow: 0 0 0 5px rgba(95, 226, 25, .18); }
+.ifrail__item:hover { color: var(--ink); }
+.ifrail__item:hover .ifrail__dot { border-color: var(--ink); }
+.ifrail__item:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+
+/* =========================================================
+   02 — DIAPOSITIVES D'ÉTAPE : texte à gauche, photo à droite
+   ========================================================= */
+.ifstep .wvslide__in.ifstep__in {
+  display: grid;
+  grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+  column-gap: calc(var(--u) * 72);
+  align-items: stretch;
+  padding-top: calc(var(--if-rail-top) + var(--if-rail-h) + var(--u) * 34);
+}
+.ifstep__main { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: calc(var(--u) * 20); min-width: 0; }
+.ifstep__no { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.ifstep__no::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.ifstep__title { max-width: 15em; }
+.ifstep__main > .wvlead { max-width: 36em; }
+.ifstep__cols {
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: calc(var(--u) * 16);
+  width: 100%; margin-top: calc(var(--u) * 6);
+}
+.ifstep__key { padding-top: calc(var(--u) * 16); border-top: 1px solid var(--fg); }
+.ifchecks { display: flex; flex-direction: column; gap: calc(var(--u) * 8); margin: 0; padding: 0; list-style: none; }
+.ifchecks li { position: relative; padding-left: 20px; font-size: var(--t-body); line-height: 1.35; letter-spacing: -0.01em; }
+.ifchecks li::before {
+  content: ""; position: absolute; left: 1px; top: .42em; width: 7px; height: 7px; border-radius: 50%;
+  border: 1px solid var(--fg);
+}
+/* rendez-vous RH : point vert (même repère que le suivi RH de la vue d'ensemble) */
+.ifchecks li.is-hr { font-weight: 700; }
+.ifchecks li.is-hr::before { background: var(--green); border-color: var(--green); transform: scale(1.2); }
+
+/* sujet à aborder ensemble : carte sombre, le point d'appui de l'échange en entretien */
+.iftalk {
+  display: flex; flex-direction: column;
+  padding: calc(var(--u) * 16) calc(var(--u) * 22) calc(var(--u) * 22);
+  background: var(--ink); color: var(--light);
+}
+.iftalk .iflabel { color: var(--light-2); }
+.iftalk__icon {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  width: 22px; height: 16px; border-radius: 8px; border: 1px solid var(--light-2);
+}
+.iftalk__icon::after { content: ""; position: absolute; left: 4px; bottom: -4px; width: 5px; height: 5px; border-left: 1px solid var(--light-2); border-bottom: 1px solid var(--light-2); background: var(--ink); transform: skewY(-35deg); }
+.iftalk__icon i { width: 3px; height: 3px; border-radius: 50%; background: var(--green); animation: if-typing 1.4s ease-in-out infinite; }
+.iftalk__icon i:nth-child(2) { animation-delay: .18s; }
+.iftalk__icon i:nth-child(3) { animation-delay: .36s; }
+@keyframes if-typing { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
+.iftalk__text { font-size: var(--t-lead); font-weight: 500; line-height: 1.28; letter-spacing: -0.02em; }
+
+.ifstep__nav { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 4); }
+
+.ifstep__photo { position: relative; margin: 0; overflow: hidden; min-height: 0; background: var(--line); }
+.ifstep__pan {
+  position: absolute; inset: 0 -5vw; display: block;
+  transform: translate3d(calc(var(--wv-p, 0) * -4vw), 0, 0);   /* la photo suit plus lentement que son cadre */
+}
+.ifstep__pan img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+.ifstep__photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, 0) 42%); pointer-events: none; }
+.ifstep__big {
+  position: absolute; left: calc(var(--u) * 26); bottom: calc(var(--u) * 14); z-index: 1;
+  font-size: calc(var(--u) * 150); font-weight: 700; line-height: .78; letter-spacing: -0.05em;
+  color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .75);
+}
+
+/* =========================================================
+   03 — ACCOMPAGNEMENT : constellation autour de « Vous »
+   ========================================================= */
+.ifwhosplit { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); column-gap: calc(var(--u) * 56); }
+.ifwho {
+  position: relative; justify-self: center;
+  width: min(100%, calc((100vh - var(--pad-t) - var(--pad-b)) * 900 / 560));
+  aspect-ratio: 900 / 560;
+}
+.ifwho__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ifwho__halo { fill: none; stroke: var(--line); stroke-dasharray: 2 9; }
+.ifwho__ring { fill: none; stroke: var(--light); stroke-opacity: .5; stroke-width: 1.2; stroke-dasharray: 4 7; transition: stroke .4s var(--ease-figma), stroke-opacity .4s, stroke-width .4s; }
+.ifwho__orbit { transform-box: view-box; transform-origin: 450px 280px; animation: if-spin 48s linear infinite; }
+.ifwho__orbit circle { fill: var(--light); opacity: .8; }
+@keyframes if-spin { to { transform: rotate(360deg); } }
+.ifwho__spoke { stroke: var(--light); stroke-opacity: .55; stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke .4s var(--ease-figma), stroke-opacity .4s, stroke-width .4s; }
+.ifwho__lead { stroke: var(--light); stroke-opacity: .4; stroke-width: 1; transition: stroke-opacity .4s; }
+.ifwho__node { fill: var(--bg-dark); stroke: var(--light); stroke-width: 1.5; transition: fill .4s var(--ease-figma), stroke .4s var(--ease-figma); }
+.ifwho__you { fill: var(--light); }
+.ifwho__youtxt { font-family: var(--font); font-size: 16px; font-weight: 700; letter-spacing: .02em; fill: var(--ink); }
+.ifwho__pulse { fill: none; stroke: var(--green); stroke-width: 1.5; transform-box: view-box; transform-origin: 450px 280px; animation: if-pulse 3s cubic-bezier(.2, .6, .35, 1) infinite; }
+@keyframes if-pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(2.1); opacity: 0; } }
+/* arrivée : centre, liens tracés, puis anneau et interlocuteurs */
+.js .wvslide:not(.is-in) .ifwho__spoke { stroke-dashoffset: 1; }
+.js .wvslide.is-in .ifwho__spoke { transition: stroke-dashoffset 1s cubic-bezier(.65, 0, .35, 1) .7s, stroke .4s, stroke-opacity .4s, stroke-width .4s; }
+.js .wvslide:not(.is-in) .ifwho__ring, .js .wvslide:not(.is-in) .ifwho__orbit, .js .wvslide:not(.is-in) .ifwho__node,
+.js .wvslide:not(.is-in) .ifwho__lead, .js .wvslide:not(.is-in) .ifwhocard { opacity: 0; }
+.js .wvslide.is-in .ifwho__ring { animation: wv-fade 1.2s var(--ease-figma) .4s backwards; }
+.js .wvslide.is-in .ifwho__orbit { animation: wv-fade 1.2s var(--ease-figma) .4s backwards, if-spin 48s linear infinite; }
+.js .wvslide.is-in .ifwho__node, .js .wvslide.is-in .ifwho__lead { animation: wv-fade .6s var(--ease-figma) 1.4s backwards; }
+.js .wvslide.is-in .ifwhocard { animation: wv-rise .9s var(--ease-expo) calc(1.4s + var(--k, 0) * .12s) backwards; }
+
+.ifwho__list { margin: 0; padding: 0; list-style: none; }
+/* première ligne du titre à hauteur du point de l'interlocuteur, le texte descend dessous */
+.ifwhocard {
+  position: absolute; top: var(--y); left: 67.8%; width: 32.2%;
+  display: flex; flex-direction: column; gap: calc(var(--u) * 8);
+  margin-top: calc(var(--t-h-s) * -0.62);
+  transition: opacity .35s var(--ease-figma);
+}
+.ifwhocard--l { left: auto; right: 67.8%; text-align: right; align-items: flex-end; }
+.ifwhocard .wvh { font-size: var(--t-h-s); }
+.ifwhocard:nth-child(2) { --k: 1; } .ifwhocard:nth-child(3) { --k: 2; } .ifwhocard:nth-child(4) { --k: 3; }
+/* survol d'un interlocuteur : son lien s'allume, les autres s'estompent */
+.ifwho:has(.ifwhocard:hover) .ifwhocard:not(:hover) { opacity: .35; }
+.ifwho:has([data-who="hr"]:hover) [data-line="hr"],
+.ifwho:has([data-who="manager"]:hover) [data-line="manager"],
+.ifwho:has([data-who="peers"]:hover) [data-line="peers"] { stroke: url(#if-grad-who); stroke-opacity: 1; stroke-width: 3; }
+.ifwho:has([data-who="hr"]:hover) .ifwho__node[data-line="hr"],
+.ifwho:has([data-who="manager"]:hover) .ifwho__node[data-line="manager"],
+.ifwho:has([data-who="peers"]:hover) .ifwho__node[data-line="peers"],
+.ifwho:has([data-who="myverdon"]:hover) .ifwho__node[data-line="myverdon"] { fill: var(--green); stroke: var(--green); }
+.ifwho:has([data-who="myverdon"]:hover) .ifwho__ring { stroke: url(#if-grad-who); stroke-opacity: 1; stroke-width: 3; }
+.ifwho:has([data-who="myverdon"]:hover) .ifwho__lead[data-line="myverdon"] { stroke-opacity: 1; }
+
+/* =========================================================
+   04 — VERDON ACADEMY : 5 pôles en onglets (moteur : [data-wv-tabs] de js/work-at-verdon.js)
+   ========================================================= */
+.ifacad__intro { gap: calc(var(--u) * 14); }
+.ifacad {
+  display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 73fr); column-gap: calc(var(--u) * 48);
+  align-items: stretch;
+}
+.ifacad__side { display: flex; flex-direction: column; gap: calc(var(--u) * 12); }
+.ifacad__hint { font-size: var(--t-cap); text-transform: uppercase; letter-spacing: .02em; color: var(--mute); }
+.ifacad__tabs { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.ifpoletab {
+  display: flex; align-items: center; gap: calc(var(--u) * 16);
+  padding: calc(var(--u) * 15) calc(var(--u) * 6);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-h); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; text-align: left;
+  color: var(--mute);
+  transition: color .3s var(--ease-figma), padding .6s var(--ease-expo), background .3s var(--ease-figma);
+}
+.ifpoletab:hover { color: var(--fg); }
+.ifpoletab:focus-visible { outline: 1px solid var(--fg); outline-offset: -1px; }
+.ifpoletab[aria-selected="true"] { color: var(--fg); padding-left: calc(var(--u) * 18); background: var(--card); }
+.ifpoletab__num { display: inline-flex; align-items: center; gap: 7px; flex: none; font-size: var(--t-cap); }
+.ifpoletab__num::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); transform: scale(.55); opacity: .55; transition: transform .45s var(--ease-expo), opacity .3s; }
+.ifpoletab[aria-selected="true"] .ifpoletab__num::before, .ifpoletab:hover .ifpoletab__num::before { transform: none; opacity: 1; }
+
+.ifacad__panels { position: relative; background: var(--card); border-top: 3px solid var(--ink); }
+.ifpole {
+  height: 100%;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--u) * 40);
+  padding: calc(var(--u) * 30) calc(var(--u) * 40);
+  outline: none;
+}
+.ifpole[hidden] { display: none; }
+.ifpole:not([hidden]) { animation: wv-rise .8s var(--ease-expo) both; }
+.ifpole:focus-visible { outline: 1px solid var(--fg); outline-offset: -1px; }
+.ifpole__text { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 14); min-width: 0; }
+.ifpole__name {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: var(--t-cap); font-weight: 700; text-transform: uppercase; letter-spacing: .02em;
+}
+.ifpole__name::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.ifpole__title { font-size: max(22px, calc(var(--u) * 36)); font-weight: 700; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+.ifpole__desc { max-width: 34em; color: var(--mute); }
+.ifpole__ex { margin-top: calc(var(--u) * 4); }
+.ifpole__ex .iflabel { color: var(--mute); margin-bottom: calc(var(--u) * 8); }
+.ifpole__ex .wvskills li { background: var(--bg-primary); }
+.ifpole__fact {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: calc(var(--u) * 10) calc(var(--u) * 14);
+  border-left: 3px solid var(--c); background: var(--bg-primary);
+  font-size: var(--t-body); font-weight: 700; line-height: 1.35;
+}
+.ifpole__fact-dot { flex: none; width: 7px; height: 7px; margin-top: .45em; border-radius: 50%; background: var(--green); }
+.ifpole__dots { width: calc(var(--u) * 312); height: calc(var(--u) * 208); }   /* grille 24 × 16 au pas de 13 px */
+
+/* =========================================================
+   04 — BOUCLE DES FORMATIONS : le cadre arrondi est la boucle (tracé par le JS), une impulsion la parcourt
+   ========================================================= */
+.ifloop { position: relative; margin-top: calc(var(--u) * 36); padding: calc(var(--u) * 30) 0 calc(var(--u) * 52); }
+.ifloop__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ifloop__track { fill: none; stroke: var(--light); stroke-opacity: .28; stroke-width: 1; }
+.ifloop__comet { fill: none; stroke: url(#if-grad-loop); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .07 .93; opacity: 0; }
+.js .wvslide:not(.is-in) .ifloop__track { opacity: 0; }
+.js .wvslide.is-in .ifloop__track { animation: wv-fade 1s var(--ease-figma) .3s backwards; }
+.wvslide.is-in .ifloop__comet { opacity: 1; animation: if-comet 9s linear 1.2s infinite backwards; }
+@keyframes if-comet { from { stroke-dashoffset: .07; } to { stroke-dashoffset: -.93; } }
+.ifloop__steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: calc(var(--u) * 40);
+  margin: 0; padding: 0 calc(var(--u) * 48); list-style: none;
+}
+.ifloopstep { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 12); }
+.ifloopstep__node {
+  display: grid; place-items: center;
+  width: calc(var(--u) * 60); height: calc(var(--u) * 60); margin: calc(var(--u) * -60) 0 calc(var(--u) * 10);
+  border-radius: 50%; border: 1px solid var(--c); background: var(--bg-dark);
+  font-size: var(--t-cap); font-weight: 700; color: var(--c);
+  transition: background .4s var(--ease-figma), color .4s var(--ease-figma);
+}
+.ifloopstep__name { font-size: max(21px, calc(var(--u) * 30)); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; text-transform: uppercase; }
+.ifloopstep > * { transition: opacity .35s var(--ease-figma); }
+.ifloopstep:hover .ifloopstep__node { background: var(--c); color: var(--ink); }
+.ifloop__steps:hover .ifloopstep:not(:hover) > :not(.ifloopstep__node) { opacity: .4; }
+.js .wvslide:not(.is-in) .ifloopstep { opacity: 0; }
+.js .wvslide.is-in .ifloopstep { animation: wv-rise .9s var(--ease-expo) calc(.5s + var(--k) * .18s) backwards; }
+
+/* =========================================================
+   05 — ÉVOLUTION : embranchement des possibilités
+   ========================================================= */
+.ifevosplit { grid-template-columns: minmax(0, 33fr) minmax(0, 67fr); column-gap: calc(var(--u) * 56); }
+/* colonne de l'arbre : libellé « votre métier aujourd'hui » à gauche du point de départ, puis les branches */
+.ifbranch { --root: calc(var(--u) * 118); display: grid; grid-template-columns: calc(var(--root) + var(--u) * 190) minmax(0, 1fr); align-items: stretch; }
+.ifbranch__tree { position: relative; }
+.ifbranch__svg { position: absolute; top: 0; bottom: 0; left: var(--root); width: calc(100% - var(--root)); height: 100%; overflow: visible; }
+.ifbranch__line { fill: none; stroke: var(--fg); stroke-opacity: .55; stroke-width: 1.3; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke .35s var(--ease-figma), stroke-opacity .35s, stroke-width .35s; }
+.ifbranch__flow { fill: none; stroke: url(#if-grad-branch); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .12 .88; opacity: 0; }
+.js .wvslide:not(.is-in) .ifbranch__line { stroke-dashoffset: 1; }
+.js .wvslide.is-in .ifbranch__line { transition: stroke-dashoffset 1.2s cubic-bezier(.65, 0, .35, 1) .5s, stroke .35s, stroke-opacity .35s, stroke-width .35s; }
+.js .wvslide.is-in .ifbranch__line:nth-of-type(2) { transition-delay: .62s, 0s, 0s, 0s; }
+.js .wvslide.is-in .ifbranch__line:nth-of-type(3) { transition-delay: .74s, 0s, 0s, 0s; }
+.js .wvslide.is-in .ifbranch__line:nth-of-type(4) { transition-delay: .86s, 0s, 0s, 0s; }
+.wvslide.is-in .ifbranch__flow { animation: if-flow 3.6s cubic-bezier(.45, 0, .55, 1) 2s infinite; }
+.wvslide.is-in .ifbranch__flow:nth-of-type(6) { animation-delay: 2.9s; }
+.wvslide.is-in .ifbranch__flow:nth-of-type(7) { animation-delay: 3.8s; }
+.wvslide.is-in .ifbranch__flow:nth-of-type(8) { animation-delay: 4.7s; }
+@keyframes if-flow { 0% { stroke-dashoffset: .12; opacity: 0; } 10% { opacity: 1; } 75% { opacity: 1; } 100% { stroke-dashoffset: -.88; opacity: 0; } }
+.ifbranch__root {
+  position: absolute; left: 0; top: 50%; width: calc(var(--root) + 8px);
+  display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--u) * 14);
+  transform: translateY(-50%);
+  font-size: var(--t-cap); font-weight: 700; line-height: 1.25; text-transform: uppercase; letter-spacing: .02em; text-align: right;
+}
+.ifbranch__root span:last-child { order: -1; }
+.ifbranch__root-dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 5px rgba(28, 27, 25, .1); }
+.ifbranch__list { display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.ifroute {
+  position: relative;
+  display: grid; grid-template-columns: calc(var(--u) * 44) minmax(0, 1fr); align-items: center;
+  padding: calc(var(--u) * 12) 0 calc(var(--u) * 12) calc(var(--u) * 22);
+  transition: opacity .35s var(--ease-figma), background .35s var(--ease-figma);
+}
+.ifroute::before {
+  content: ""; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%;
+  background: var(--bg-primary); border: 1.5px solid var(--fg);
+  transition: background .35s var(--ease-figma), border-color .35s var(--ease-figma), transform .45s var(--ease-expo);
+}
+.ifroute__num { align-self: start; padding-top: .3em; font-size: var(--t-cap); font-weight: 700; color: var(--mute); }
+.ifroute .wvh { font-size: var(--t-h-s); margin-bottom: 4px; }
+.ifbranch__note { grid-column: 1 / -1; margin-top: calc(var(--u) * 22); }
+/* survol d'une branche : son tracé passe au dégradé, les autres s'estompent */
+.ifbranch:has(.ifroute:hover) .ifroute:not(:hover) { opacity: .35; }
+.ifroute:hover { background: var(--surface); }
+.ifroute:hover::before { background: var(--green); border-color: var(--green); transform: scale(1.3); }
+.ifbranch:has([data-route="expert"]:hover) .ifbranch__line[data-line="expert"],
+.ifbranch:has([data-route="explore"]:hover) .ifbranch__line[data-line="explore"],
+.ifbranch:has([data-route="lead"]:hover) .ifbranch__line[data-line="lead"],
+.ifbranch:has([data-route="share"]:hover) .ifbranch__line[data-line="share"] { stroke: url(#if-grad-branch); stroke-opacity: 1; stroke-width: 3.5; }
+.ifbranch:has(.ifroute:hover) .ifbranch__flow { visibility: hidden; }
+
+/* =========================================================
+   06 — TÉMOIGNAGES : trois trajectoires, de → vers
+   ========================================================= */
+.ifstories { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 16); margin: 0; padding: 0; list-style: none; }
+.ifstory {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: calc(var(--u) * 22);
+  min-height: min(calc(var(--u) * 360), calc(100vh - var(--pad-t) - var(--pad-b) - var(--u) * 200));
+  padding: calc(var(--u) * 28);
+  border: 1px solid var(--line); background: var(--card);
+}
+.ifstory > * { position: relative; }
+.ifstory--quote { background: #121110; }
+.ifstory__blobs {
+  position: absolute; width: 80%; aspect-ratio: 1; right: -22%; top: -38%;
+  background: url("../assets/blobs.webp") center / contain no-repeat;
+  opacity: .45;
+  animation: wv-drift 18s ease-in-out infinite alternate;
+}
+/* trajectoire : de (point blanc) → vers (point vert), reliés par un trait vertical */
+.ifpath {
+  position: relative;
+  display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: calc(var(--u) * 12); row-gap: calc(var(--u) * 14);
+  font-size: var(--t-cap); font-weight: 700; line-height: 1.25; text-transform: uppercase; letter-spacing: .02em;
+}
+.ifpath__from, .ifpath__to { grid-column: 2; display: flex; align-items: baseline; gap: 10px; }
+.ifpath__from { grid-row: 1; }
+.ifpath__to { grid-row: 2; color: var(--green); }
+.ifpath i { flex: none; width: 3.4em; font-style: normal; font-weight: 400; color: var(--mute); }
+.ifpath__line {
+  grid-column: 1; grid-row: 1 / 3; justify-self: center;
+  position: relative; width: 1px; margin: .55em 0 .6em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .45), var(--green)); transform-origin: center top;
+}
+.ifpath__line::before { content: ""; position: absolute; left: -3px; top: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--light); }
+.ifpath__line::after { content: ""; position: absolute; left: -3px; bottom: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(95, 226, 25, .2); }
+.js .ifstory:not(.is-in) .ifpath__line { transform: scaleY(0); }
+.js .ifstory.is-in .ifpath__line { transform: none; transition: transform 1.2s var(--ease-expo) calc(var(--d, 0s) + .4s); }
+.ifstory__quote { margin: 0; }
+.ifstory__quote p { font-size: max(19px, calc(var(--u) * 28)); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; text-wrap: pretty; }
+.ifstory__who { display: flex; flex-direction: column; gap: calc(var(--u) * 10); margin-top: auto; }
+.ifstory__role { font-weight: 400; color: var(--mute); }
+
+/* =========================================================
+   07 — ENGAGEMENT RÉCIPROQUE : deux colonnes face à face
+   ========================================================= */
+.ifdealsplit { grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); column-gap: calc(var(--u) * 72); }
+.ifframe {
+  padding: calc(var(--u) * 4) 0 calc(var(--u) * 4) calc(var(--u) * 16);
+  border-left: 3px solid var(--amber);
+  font-size: var(--t-lead); font-weight: 700; line-height: 1.3; letter-spacing: -0.02em;
+}
+.ifdeal { display: flex; flex-direction: column; gap: calc(var(--u) * 20); }
+.ifdeal__cols { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 64) minmax(0, 1fr); }
+.ifdeal__col { display: flex; flex-direction: column; }
+.ifdeal__dir {
+  display: flex; align-items: center; gap: 8px; margin-bottom: calc(var(--u) * 10);
+  font-size: var(--t-cap); text-transform: uppercase; letter-spacing: .02em; color: var(--mute);
+}
+.ifdeal__arrow { position: relative; width: calc(var(--u) * 36); height: 1px; background: currentColor; }
+.ifdeal__arrow::after { content: ""; position: absolute; right: 0; top: -3px; width: 6px; height: 6px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg); }
+.ifdeal__head {
+  padding-bottom: calc(var(--u) * 14);
+  border-bottom: 2px solid var(--c);
+  font-size: var(--t-h); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em;
+}
+.ifdeal__list { margin: 0; padding: 0; list-style: none; }
+.ifdeal__list li {
+  position: relative;
+  padding: calc(var(--u) * 13) 0 calc(var(--u) * 13) 24px;
+  border-bottom: 1px solid var(--line);
+  font-size: max(14px, calc(var(--u) * 17)); font-weight: 500; line-height: 1.3; letter-spacing: -0.015em;
+  transition: background .3s var(--ease-figma);
+}
+.ifdeal__list li::before { content: ""; position: absolute; left: 4px; top: calc(var(--u) * 13 + .45em); width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.ifdeal__list li:hover { background: var(--card); }
+.ifdeal__mid { position: relative; display: flex; align-items: center; justify-content: center; }
+.ifdeal__mid::before { content: ""; position: absolute; top: calc(var(--u) * 30); bottom: 0; left: 50%; width: 1px; background: var(--line); }
+.ifdeal__mid span {
+  position: relative; display: grid; place-items: center;
+  width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: 50%;
+  background: var(--ink); color: var(--light); font-size: max(15px, calc(var(--u) * 18));
+}
+.ifdeal__note { align-self: stretch; }
+
+/* =========================================================
+   Écrans peu hauts (desktop) : on resserre
+   ========================================================= */
+@media (min-width: 992px) and (max-height: 760px) {
+  .ifyear { --H: calc(var(--u) * 128); }
+  .ifyear__step a { padding-top: calc(var(--u) * 16); }
+  .ifacad__intro .wvtext { display: none; }   /* texte secondaire : le titre et l'introduction suffisent */
+  .ifpoletab { padding-top: calc(var(--u) * 11); padding-bottom: calc(var(--u) * 11); }
+  .ifdeal__list li { padding-top: calc(var(--u) * 10); padding-bottom: calc(var(--u) * 10); }
+  .ifdeal__list li::before { top: calc(var(--u) * 10 + .45em); }
+}
+
+/* =========================================================
+   TABLETTE ET MOBILE (< 992 px) : contenus empilés (défilement vertical dans chaque diapositive)
+   ========================================================= */
+@media (max-width: 991px) {
+  .ifbody { --if-u: 1px; --if-rail-top: 72px; --if-rail-h: 56px; }
+
+  /* frise : pleine largeur, fond de la diapositive jusqu'en haut de l'écran (le contenu défile dessous, sous la nav),
+     libellé de l'étape en cours */
+  .ifrail { --g: var(--gutter); top: 0; height: calc(var(--if-rail-top) + var(--if-rail-h)); padding-top: var(--if-rail-top); background: var(--bg-secondary); }
+  .ifrail__in { grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; border-top: 0; }
+  .ifrail__title { display: none; }
+  .ifrail__item { gap: 0; padding: 14px 0; }
+  .ifrail__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ifrail__list::before, .ifrail__list::after { top: 50%; }
+  .ifrail__count { flex-direction: row; align-items: baseline; }
+  .ifrail__now { display: block; margin-left: 10px; font-size: var(--t-cap); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+
+  /* 02 vue d'ensemble : liste verticale, la courbe s'efface */
+  .ifyear__chart { display: none; }
+  .ifyear__steps { grid-template-columns: 1fr; border-top: 0; border-left: 1px solid var(--fg); margin-left: 6px; }
+  .ifyear__step a { padding: 14px 0 14px 22px; }
+  .ifyear__step a::before { display: none; }
+  .ifyear__step a::after { top: 20px; left: -4px; }
+  .ifyear__dot { display: none; }
+  .ifyear__go { display: none; }
+  .ifyear__hr-track { display: none; }
+
+  /* étapes : photo en tête, puis le texte */
+  .ifstep .wvslide__in.ifstep__in { display: flex; flex-direction: column; justify-content: flex-start; gap: 24px; padding-top: calc(var(--if-rail-top) + var(--if-rail-h) + 20px); }
+  .ifstep__photo { order: -1; flex: none; height: auto; aspect-ratio: 16 / 9; max-height: 320px; }
+  .ifstep__pan { inset: 0; transform: none; }
+  .ifstep__big { font-size: 84px; left: 16px; bottom: 10px; }
+  .ifstep__cols { grid-template-columns: 1fr; row-gap: 20px; }
+
+  /* 03 constellation : le schéma en tête, les interlocuteurs en liste */
+  .ifwho { width: 100%; aspect-ratio: auto; display: flex; flex-direction: column; gap: 24px; overflow: hidden; }
+  /* le dessin utile (anneau) n'occupe que le centre du schéma : on l'agrandit, les bords vides sortent du cadre */
+  .ifwho__svg { position: relative; inset: auto; width: min(150%, 640px); height: auto; aspect-ratio: 900 / 560; align-self: center; margin: -8% 0; }
+  .ifwhocard, .ifwhocard--l {
+    position: static; width: auto; transform: none; text-align: left; align-items: flex-start;
+    padding: 0 0 18px 16px; border-left: 2px solid var(--line);
+  }
+  .ifwho__list { display: flex; flex-direction: column; gap: 18px; }
+
+  /* 04 */
+  .ifacad { grid-template-columns: 1fr; row-gap: 24px; }
+  .ifpole { grid-template-columns: 1fr; row-gap: 20px; padding: 24px 20px; }
+  .ifpole__dots { width: 192px; height: 128px; order: -1; }
+  .ifloop { padding: 0; }
+  .ifloop__svg { display: none; }
+  .ifloop__steps { grid-template-columns: 1fr; row-gap: 28px; padding: 0; }
+  .ifloopstep__node { width: 44px; height: 44px; margin: 0; }
+
+  /* 05 */
+  .ifbranch { grid-template-columns: 1fr; }
+  .ifbranch__tree { display: none; }
+  .ifbranch__list { grid-template-rows: none; row-gap: 6px; border-left: 1px solid var(--fg); margin-left: 6px; }
+
+  /* 06 */
+  .ifstories { grid-template-columns: 1fr; }
+  .ifstory { min-height: 0; }
+
+  /* 07 */
+  .ifdeal__cols { grid-template-columns: 1fr; row-gap: 32px; }
+  .ifdeal__mid { display: none; }
+}
+
+@media (max-width: 600px) {
+  .ifrail__now { max-width: 50vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ifstep__nav .btn { flex: 1 1 auto; }
+  /* libellés longs (DÉCOUVRIR LES PARCOURS DE NOS COLLABORATEURS) : sur deux lignes plutôt que hors de l'écran */
+  .ifbody .wvhead__aside .btn, .ifbody .wvhead__aside .btn__label { white-space: normal; text-align: center; }
+}
+
+/* Mouvement réduit : pas d'animations en boucle */
+@media (prefers-reduced-motion: reduce) {
+  .ifwho__orbit, .ifwho__pulse, .iftalk__icon i, .ifstory__blobs { animation: none !important; }
+  .ifloop__comet, .ifbranch__flow { display: none; }
+}

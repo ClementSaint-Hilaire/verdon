@@ -5,8 +5,8 @@
                      classe à poser aussi dans le HTML pour éviter le menu déplié avant le JS)
    - .is-open      : panneau ouvert au survol des pastilles, refermé quand la souris quitte le menu
                      (ou CLOSE, Échap). Clavier / tactile : le bouton pastilles ouvre, focus ou toucher ailleurs ferme.
-   Sous-menu [data-nav-group] (SECTORS, dans la liste dépliée et dans le panneau) : .is-expanded au clic
-   sur le bouton (bascule) ; Échap, focus ou clic ailleurs ferme.
+   Sous-menus [data-nav-group] (SECTORS et CAREERS, dans la liste dépliée et dans le panneau) : .is-expanded au clic
+   sur le bouton (bascule) ; Échap, focus ou clic ailleurs ferme (ouvrir l'un referme donc l'autre).
    Couleur : .nav--on-light sur chaque bloc (logo, pastilles, langue, burger) qui passe sur un fond clair
    (encre foncée). Le fond est lu sur les zones [data-nav-bg="dark|light"] sous le centre de chaque bloc ;
    si plusieurs se superposent, la dernière dans le DOM l'emporte. Aucune zone = fond clair.

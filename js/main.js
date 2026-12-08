@@ -16,7 +16,8 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
 
   /* ---------- Menu mobile ----------
-     SECTORS ([data-mnav-group]) : sous-menu replié, déplié au clic ; il se replie une fois le menu fermé.
+     SECTORS et CAREERS ([data-mnav-group]) : sous-menus repliés, dépliés au clic (un seul à la fois) ;
+     ils se replient une fois le menu fermé.
      Page bloquée sous le menu ouvert (html.is-locked ; Lenis, quand il tourne, est aussi arrêté). */
   const burger = $('[data-burger]');
   const mnav = $('[data-mnav]');
@@ -28,7 +29,11 @@
         el.classList.toggle('is-expanded', open);
         btn.setAttribute('aria-expanded', String(open));
       };
-      btn.addEventListener('click', () => set(!el.classList.contains('is-expanded')));
+      btn.addEventListener('click', () => {
+        const open = !el.classList.contains('is-expanded');
+        if (open) groups.forEach((other) => { if (other !== set) other(false); });   // l'autre sous-menu se referme
+        set(open);
+      });
       return set;
     });
     let inkTimer = 0;
