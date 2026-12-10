@@ -251,7 +251,7 @@
 .ifstep__big {
   position: absolute; left: calc(var(--u) * 26); bottom: calc(var(--u) * 14); z-index: 1;
   font-size: calc(var(--u) * 150); font-weight: 700; line-height: .78; letter-spacing: -0.05em;
-  color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .75);
+  color: #fff; filter: url(#wv-outline); opacity: .75;   /* contour externe (filtre SVG en bas de la page) */
 }
 
 /* =========================================================
