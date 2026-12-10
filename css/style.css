@@ -201,8 +201,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .nav--on-light .nav__ink--light { opacity: 0; }
 .nav--on-light .nav__ink--dark { opacity: 1; }
 
-.nav__logo { position: relative; display: block; width: 91px; height: 32px; flex-shrink: 0; }
-.nav__logo img { width: 91px; height: 32px; }
+/* La boîte garde la largeur de l'ancien logo (347 px) : c'est elle qui cale le menu à droite */
+.nav__logo { position: relative; display: block; width: 346.992px; height: 32px; flex-shrink: 0; }
+.nav__logo img { display: block; width: 91px; height: 32px; }
 
 /* Emplacement du menu : liste, pastilles et panneau superposés au même endroit */
 .nav__slot { position: relative; flex-shrink: 0; margin-left: -12px; }
@@ -1104,6 +1105,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 @media (max-width: 1280px) {
   :root { --indent: 200px; }
+  .nav__logo { width: 240px; }
   .hero__spacer { width: 200px; }
   .hero__visual { width: 1150px; height: 1150px; top: -380px; right: -320px; }
   .services__track { padding-left: 400px; }
@@ -1123,8 +1125,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   :root { --gutter: 24px; --nav-h: 62px; --section-y: 96px; --indent: var(--gutter); --fs-4xl: 52px; --fs-3xl: 36px; }
 
   .nav { align-items: center; }
-  .nav__logo, .nav__logo img { width: auto; }
-  .nav__logo img { height: 28px; }
+  .nav__logo { width: auto; height: 28px; }
+  .nav__logo img { width: auto; height: 28px; }
   .nav__slot, .nav__lang { display: none; }
   .nav__burger {
     display: inline-flex; flex-direction: column; justify-content: center; gap: 6px;

@@ -135,7 +135,7 @@
      un logo sur une carte claire passe en foncé même si le reste de la barre est sur fond sombre. */
   const zones = Array.from(document.querySelectorAll('[data-nav-bg]'));
   const regions = [
-    { el: nav.querySelector('.nav__logo') },
+    { el: nav.querySelector('.nav__logo'), at: 0.13 },  // le logo (91 px) n'occupe que la gauche de sa boîte (347 px)
     { el: slot, probe: toggle },                        // sonde sur les pastilles
     { el: nav.querySelector('.nav__lang') },
     { el: nav.querySelector('.nav__burger') },
