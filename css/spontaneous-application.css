@@ -1,0 +1,56 @@
+/* =========================================================
+   Verdon — page Spontaneous application (/careers/spontaneous-application)
+   Intégration Figma (node 28:842, fichier « MCP ») — complète css/style.css, css/contact.css
+   (champs .ctform / .ctfield, carte des contacts .ctinfo, toast), css/science-life-and-pharma.css
+   et css/careers.css (formulaire de candidature .crform / .crfile et sections Why Verdon, Life at Verdon,
+   Verdon Academy : composants de la page Careers)
+   ========================================================= */
+
+/* =========================================================
+   HERO — grand titre qui défile, collant en haut de l'écran pendant tout le hero, sous les cartes ;
+   formulaire de candidature et contacts au centre (colonne de 700 px)
+   ========================================================= */
+.sphero { position: relative; padding-top: 62px; } /* barre de nav fixe : 24 + 38 */
+
+/* « text auto défilant » (annotation de la maquette) : même composant que le grand titre de la Newsroom,
+   deux copies du texte, la piste glisse de la moitié de sa largeur (texte presque deux fois plus long : durée doublée) */
+.sphero__word {
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  font-size: 380px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--bg-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.sphero__track { display: flex; width: max-content; animation: sp-marquee 95s linear infinite; }
+.sphero__track > span { padding-right: .3em; }
+.sphero__word.is-paused .sphero__track { animation-play-state: paused; }
+@keyframes sp-marquee { to { transform: translate3d(-50%, 0, 0); } }
+
+/* formulaire et contacts : colonne de 700 px de la page Careers (.crapply__inner, css/careers.css), centrée ;
+   les cartes passent au-dessus du grand titre */
+.sphero__body { position: relative; z-index: 1; display: flex; justify-content: center; padding: 64px var(--gutter); }
+
+/* =========================================================
+   RESPONSIVE (déduit — pas de maquette tablette/mobile fournie)
+   ========================================================= */
+/* Tablette : grand titre réduit, plus collant */
+@media (max-width: 991px) {
+  .sphero__word { position: relative; font-size: 200px; }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .sphero__word { font-size: 120px; }
+  .sphero__body { padding-top: 32px; padding-bottom: 48px; }
+}
+
+/* le texte défile en boucle : arrêté (et non accéléré par la règle générale de style.css) */
+@media (prefers-reduced-motion: reduce) {
+  .sphero__track { animation: none; }
+}

@@ -21,8 +21,8 @@
      ========================================================= -->
 <header class="nav is-collapsed" data-nav data-nav-compact>
   <a href="index.html" class="nav__logo" aria-label="Verdon — home">
-    <img decoding="async" class="nav__ink nav__ink--light" src="assets/logo.svg" alt="" width="347" height="24">
-    <img decoding="async" class="nav__ink nav__ink--dark" src="assets/logo-dark.svg" alt="" width="347" height="24">
+    <img decoding="async" class="nav__ink nav__ink--light" src="assets/logo-nav.svg" alt="" width="91" height="32">
+    <img decoding="async" class="nav__ink nav__ink--dark" src="assets/logo-nav-dark.svg" alt="" width="91" height="32">
   </a>
 
   <div class="nav__slot" data-nav-slot>
@@ -36,7 +36,8 @@
             <a href="data-center.html" class="nav__item" style="--j:0"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">DATA CENTER</span></a>
             <a href="science-life-and-pharma.html" class="nav__item" style="--j:1"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">SCIENCE &amp; PHARMA</span></a>
             <a href="energy.html" class="nav__item is-active" aria-current="page" style="--j:2"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">ENERGY</span></a>
-            <a href="#" class="nav__item" style="--j:3"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">SEMICONDUCTORS</span></a>
+            <a href="chemical-petrochemical.html" class="nav__item" style="--j:3"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">CHEMICAL &amp; PETROCHEMICAL</span></a>
+            <a href="#" class="nav__item" style="--j:4"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">SEMICONDUCTORS</span></a>
           </div>
         </div>
       </div>
@@ -44,7 +45,17 @@
       <a href="about.html" class="nav__item" style="--i:4"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">ABOUT</span></a>
       <a href="newsroom.html" class="nav__item" style="--i:5"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">NEWS</span></a>
       <a href="resources.html" class="nav__item" style="--i:6"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">RESOURCES</span></a>
-      <a href="#" class="nav__item" style="--i:7"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">CAREERS</span></a>
+      <div class="nav__group" style="--i:7" data-nav-group>
+        <button class="nav__item" type="button" aria-expanded="false" aria-controls="nav-careers" data-nav-group-toggle><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">CAREERS</span></button>
+        <div class="nav__sub" id="nav-careers">
+          <div class="nav__sublist">
+            <a href="careers.html" class="nav__item" style="--j:0"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">OVERVIEW</span></a>
+            <a href="spontaneous-application.html" class="nav__item" style="--j:1"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">SPONTANEOUS APPLICATION</span></a>
+            <a href="work-at-verdon.html" class="nav__item" style="--j:2"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">WORKING AT VERDON</span></a>
+            <a href="integration-formation-evolution.html" class="nav__item" style="--j:3"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">ONBOARDING &amp; GROWTH</span></a>
+          </div>
+        </div>
+      </div>
     </nav>
 
     <button class="nav__toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-panel" data-nav-toggle>
@@ -64,7 +75,8 @@
               <a href="data-center.html" class="nav__item" style="--j:0"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">DATA CENTER</span></a>
               <a href="science-life-and-pharma.html" class="nav__item" style="--j:1"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">SCIENCE &amp; PHARMA</span></a>
               <a href="energy.html" class="nav__item is-active" aria-current="page" style="--j:2"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">ENERGY</span></a>
-              <a href="#" class="nav__item" style="--j:3"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">SEMICONDUCTORS</span></a>
+              <a href="chemical-petrochemical.html" class="nav__item" style="--j:3"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">CHEMICAL &amp; PETROCHEMICAL</span></a>
+              <a href="#" class="nav__item" style="--j:4"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">SEMICONDUCTORS</span></a>
             </div>
           </div>
         </div>
@@ -72,7 +84,17 @@
         <a href="about.html" class="nav__item" style="--i:4"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">ABOUT</span></a>
         <a href="newsroom.html" class="nav__item" style="--i:5"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">NEWS</span></a>
         <a href="resources.html" class="nav__item" style="--i:6"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">RESOURCES</span></a>
-        <a href="#" class="nav__item" style="--i:7"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">CAREERS</span></a>
+        <div class="nav__group" style="--i:7" data-nav-group>
+          <button class="nav__item" type="button" aria-expanded="false" aria-controls="nav-careers-panel" data-nav-group-toggle><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">CAREERS</span></button>
+          <div class="nav__sub" id="nav-careers-panel">
+            <div class="nav__sublist">
+              <a href="careers.html" class="nav__item" style="--j:0"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">OVERVIEW</span></a>
+              <a href="spontaneous-application.html" class="nav__item" style="--j:1"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">SPONTANEOUS APPLICATION</span></a>
+              <a href="work-at-verdon.html" class="nav__item" style="--j:2"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">WORKING AT VERDON</span></a>
+              <a href="integration-formation-evolution.html" class="nav__item" style="--j:3"><span class="nav__dot" aria-hidden="true"></span><span class="nav__label">ONBOARDING &amp; GROWTH</span></a>
+            </div>
+          </div>
+        </div>
       </nav>
       <img decoding="async" class="nav__rule nav__rule--end" src="assets/line-13-panel.svg" alt="" width="145" height="1">
       <div class="nav__contact">
@@ -688,7 +710,7 @@
           <div class="flinks">
             <div class="flinks__col"><a href="index.html">Home</a><a href="about.html">About us</a><a href="newsroom.html">Newsroom</a></div>
             <div class="flinks__col"><a href="resources.html">Ressources</a><a href="factory-built.html">Factory built</a><a href="data-center.html">Sectors</a></div>
-            <div class="flinks__col"><a href="#">Systems</a><a href="#">Careers</a></div>
+            <div class="flinks__col"><a href="#">Systems</a><a href="careers.html">Careers</a></div>
           </div>
         </div>
       </div>
@@ -748,12 +770,20 @@
       <button class="mnav__toggle" type="button" aria-expanded="false" aria-controls="mnav-sectors" data-mnav-group-toggle>SECTORS<img class="mnav__chev" src="assets/frame.svg" alt="" width="20" height="20"></button>
       <div class="mnav__sub" id="mnav-sectors">
         <div class="mnav__sublist">
-          <a href="data-center.html" style="--j:0">DATA CENTER</a><a href="science-life-and-pharma.html" style="--j:1">SCIENCE &amp; PHARMA</a><a href="energy.html" aria-current="page" style="--j:2">ENERGY</a><a href="#" style="--j:3">SEMICONDUCTORS</a>
+          <a href="data-center.html" style="--j:0">DATA CENTER</a><a href="science-life-and-pharma.html" style="--j:1">SCIENCE &amp; PHARMA</a><a href="energy.html" aria-current="page" style="--j:2">ENERGY</a><a href="chemical-petrochemical.html" style="--j:3">CHEMICAL &amp; PETROCHEMICAL</a><a href="#" style="--j:4">SEMICONDUCTORS</a>
         </div>
       </div>
     </div>
     <a href="#">PROJECTS</a>
-    <a href="about.html">ABOUT</a><a href="newsroom.html">NEWS</a><a href="resources.html">RESOURCES</a><a href="#">CAREERS</a>
+    <a href="about.html">ABOUT</a><a href="newsroom.html">NEWS</a><a href="resources.html">RESOURCES</a>
+    <div class="mnav__group" data-mnav-group>
+      <button class="mnav__toggle" type="button" aria-expanded="false" aria-controls="mnav-careers" data-mnav-group-toggle>CAREERS<img class="mnav__chev" src="assets/frame.svg" alt="" width="20" height="20"></button>
+      <div class="mnav__sub" id="mnav-careers">
+        <div class="mnav__sublist">
+          <a href="careers.html" style="--j:0">OVERVIEW</a><a href="spontaneous-application.html" style="--j:1">SPONTANEOUS APPLICATION</a><a href="work-at-verdon.html" style="--j:2">WORKING AT VERDON</a><a href="integration-formation-evolution.html" style="--j:3">ONBOARDING &amp; GROWTH</a>
+        </div>
+      </div>
+    </div>
   </nav>
   <a href="contact.html" class="btn btn--solid" data-btn><span class="btn__label" data-gt>WORK WITH US</span></a>
 </div>

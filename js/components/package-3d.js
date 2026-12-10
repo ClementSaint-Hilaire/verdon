@@ -6,6 +6,8 @@
    - pharma : process package pharma (page Science & Pharma, section What we deliver), construit par _ref/pharma-3d-build.mjs
    - energy : installation énergétique gaz / hydrogène / utilités (page Energy, section Our scope of intervention),
      construite par _ref/energy-3d-build.mjs
+   - chemical : unité chimique / pétrochimique raccordée à une unité existante (page Chemical & Petrochemical, section Our scope),
+     construite par _ref/chemical-3d-build.mjs
    - campus : campus, d'après « Campus Verdon 3D.html » (_ref/campus-3d-source.html) ; plus utilisé
      (data-pack3d="campus" pour le remettre)
    Commun :
@@ -21,7 +23,8 @@
    - bouton « Disable dot matrix » : même passe sans les points (rendu lisse, suréchantillonné 2×)
    - liste HTML des systèmes, facultative ([data-p3d-item="<id>"] dans la même section, voir la page Science & Pharma) :
      son survol, son focus ou un clic sur son bouton font comme la pastille ; l'entrée du système actif reçoit .is-on
-   Balisage attendu : voir .pack3d dans index.html, data-center.html, science-life-and-pharma.html et energy.html
+   Balisage attendu : voir .pack3d dans index.html, data-center.html, science-life-and-pharma.html, energy.html
+   et chemical-petrochemical.html
    ========================================================= */
 
 /* Par maquette :
@@ -95,6 +98,22 @@ const MODELS = {
       { id: 'steel', tone: 1, name: 'Steel structures', text: 'Engineered pipe racks, supporting structures and integrated assemblies designed around transport, lifting and installation constraints.' },
       { id: 'electrical', tone: 1, name: 'Electrical & instrumentation', text: 'Electrical panels and instrumentation integrated and wired in our workshops before shipment, reducing connection work on site.' },
       { id: 'maintenance', tone: 1, name: 'Maintenance & asset lifecycle', text: 'Preventive, corrective and predictive maintenance, planned outages and shutdown management throughout the operational life of your installation.' },
+      { id: 'site', tone: 0.62, context: true },
+    ],
+  },
+  // Contenus : section « Our scope » de la page Chemical & Petrochemical. Géométrie construite par _ref/chemical-3d-build.mjs
+  // (unité de procédé générique en revamping, un système par entrée de la liste, dans le même ordre) ;
+  // unité existante du client (colonne de distillation, rebouilleur) en décor, plus sombre
+  chemical: {
+    src: 'assets/chemical-3d.json', bin: 'assets/chemical-3d.bin',
+    cell: 3, cellS: 2.5,
+    // vue en 3:2 (css/chemical-petrochemical.css) : unité plus large que profonde
+    view: { az: -32, el: 27, target: [0, 2.9, 0], fit: 1.22, polar: [48, 80], spin: -0.3 },
+    systems: [
+      { id: 'piping', tone: 1, name: 'Process piping', text: 'Carbon steel and stainless steel piping, including heavy-wall pressure grades P355GH and P460GH. Stainless steel assemblies can incorporate orbital welding and ferrite content control.' },
+      { id: 'skids', tone: 1, name: 'Skids & modules', text: 'Pre-assembled spools, skids and modules manufactured in our workshops and prepared for connection to existing or new installations.' },
+      { id: 'vessels', tone: 1, name: 'Vessels & tanks', text: 'Industrial vessels, tanks and reactor piping, including piping and assembly for polymerisation reactors.' },
+      { id: 'racks', tone: 1, name: 'Pipe racks & steel structures', text: 'Prefabricated pipe racks, supporting steel structures and assemblies prepared for integration into industrial facilities.' },
       { id: 'site', tone: 0.62, context: true },
     ],
   },
