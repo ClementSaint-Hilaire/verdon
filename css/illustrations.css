@@ -1,0 +1,42 @@
+/* =========================================================
+   Verdon — page interne Illustrations (inventaire des illustrations en matrice de points)
+   En-tête, onglets, grille et cartes de la page Resources (css/resources.css) ; ici, seulement ce qui change.
+   ========================================================= */
+.il { padding-bottom: var(--section-y); }
+.il [hidden] { display: none !important; }
+.il input[type="radio"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+
+.ilhead { padding-top: 24px; }
+.ilhead__logo { display: inline-block; margin-bottom: 96px; }
+
+.iltabs { margin: 0; padding: 32px var(--gutter) 0 calc(var(--gutter) + 10px); border: 0; min-width: 0; }
+
+.ilgroup { padding: 96px var(--gutter) 0; }
+.ilgroup__head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px; }
+.ilgroup__n { color: var(--ink-2); }
+.ilgroup--wide .rsgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+
+/* vignettes */
+.ilcard--iso .rscard__thumb { aspect-ratio: 100 / 65; }
+.ilfill, .ilfill canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rscard__thumb--dark { --dots-ink: #ffffff; --dots-muted: #969593; }
+.rscard__thumb .ilstep { width: 120px; height: 150px; }   /* grille 20 × 25 au pas de 6 px */
+.rscard__thumb > .ilshot:not(.rscard__logo) { object-fit: contain; mix-blend-mode: screen; }   /* le fond noir de la vidéo du hero disparaît */
+.ilmark { position: relative; width: 80%; aspect-ratio: 936 / 126.19; }
+.ilfig { width: 64%; height: 64%; fill: var(--ink); }
+
+/* nom, clé, emplacements */
+.ilcard__key { font-size: var(--fs-xs); line-height: 1.2; color: var(--ink-2); overflow-wrap: anywhere; }
+.ilcard__places { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 12px 0 0; border-top: 1px solid var(--stroke-2); list-style: none; font-size: var(--fs-s); line-height: 1.2; letter-spacing: -0.01em; }
+.ilcard__places a { font-weight: 500; text-decoration: underline; text-decoration-color: var(--stroke); text-underline-offset: 3px; transition: text-decoration-color .3s var(--ease-figma); }
+.ilcard__places a:hover { text-decoration-color: currentColor; }
+.ilcard__places span { color: var(--ink-2); }
+
+@media (max-width: 991px) {
+  .iltabs { margin: 0; }
+  .ilgroup { padding-top: 64px; }
+}
+@media (max-width: 767px) {
+  .ilhead { padding-top: 24px; }
+  .ilhead__logo { margin-bottom: 64px; }
+}

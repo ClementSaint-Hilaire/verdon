@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verdon — Illustrations dot matrix</title>
+  <!-- Page interne : aucun lien n'y mène (nav, menu mobile, footer), accessible seulement par son adresse -->
+  <meta name="robots" content="noindex, nofollow">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/resources.css">
+  <link rel="stylesheet" href="css/illustrations.css">
+</head>
+<body>
+
+<main class="il">
+  <section class="rshead ilhead">
+    <a class="ilhead__logo" href="index.html" aria-label="Verdon — accueil"><img src="assets/logo-nav-dark.svg" alt="" width="91" height="32"></a>
+    <div class="rshead__row">
+      <div class="rshead__info">
+        <p class="caption">PAGE INTERNE</p>
+        <p class="rshead__val" data-il-total></p>
+      </div>
+      <h1 class="h1 rshead__title">Illustrations<br>dot matrix</h1>
+      <p class="p t-muted rshead__lead">Toutes les illustrations en matrice de points du site, avec leur nom, leur clé dans le code et chaque page où elles apparaissent.</p>
+    </div>
+  </section>
+
+  <!-- Filtre par page et groupes de cartes : construits par js/illustrations.js (une ligne par illustration) -->
+  <fieldset class="rstabs iltabs" data-il-tabs>
+    <legend class="rs-sr">Page</legend>
+  </fieldset>
+  <div data-il-groups></div>
+</main>
+
+<script src="js/illustrations.js"></script>
+<script src="js/components/reveal.js"></script>
+<script src="js/components/service-dots.js" defer></script>
+<script src="js/components/iso-dots.js" defer></script>
+<script src="js/components/europe-map.js" defer></script>
+<script src="js/components/wordmark-dots.js" defer></script>
+</body>
+</html>
