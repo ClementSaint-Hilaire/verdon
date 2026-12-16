@@ -1,0 +1,85 @@
+/* =========================================================
+   Verdon — page interne Bilan (bilan.html) : le travail réalisé sur le site, en une diapositive
+   Desktop (≥ 992 px) : tout tient dans l'écran, tailles en --u (1 px pour 1440 × 860, comme css/work-at-verdon.css).
+   Tablette et mobile : tailles fixes, contenus empilés, la page défile.
+   ========================================================= */
+.blbody { background: var(--bg-dark); }
+.bl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.bl {
+  --u: clamp(0.6px, min(100vw / 1440, 100vh / 860), 1.6px);
+  --line: rgba(255, 255, 255, .2);
+  --t-label: max(16px, calc(var(--u) * 22));
+  --t-body: max(13px, calc(var(--u) * 15));
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: calc(var(--u) * 44);
+  width: 100%;
+  max-width: calc(var(--u) * 1680);
+  height: 100vh;
+  margin: 0 auto;
+  padding: calc(var(--u) * 48) calc(var(--u) * 64);
+  color: var(--light);
+}
+
+/* ---------- En-tête ---------- */
+.blhead { display: flex; align-items: center; gap: calc(var(--u) * 40); }
+.blhead__title { font-size: max(26px, calc(var(--u) * 44)); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; text-transform: uppercase; }
+.blhead__date { margin-left: auto; font-size: var(--t-body); line-height: 1.2; letter-spacing: -0.01em; color: var(--light-2); }
+.blhead__logo img { width: calc(var(--u) * 102); height: auto; min-width: 91px; }
+
+/* ---------- Chiffres : 3 × 2, filets entre les cases ---------- */
+.blfigs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.blfig { display: flex; flex-direction: column; justify-content: center; padding: 0 calc(var(--u) * 32); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.blfig:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+.blfig__val { position: relative; height: calc(var(--u) * 92); margin-left: -0.045em; font-size: calc(var(--u) * 108); font-weight: 700; line-height: calc(var(--u) * 92); letter-spacing: -0.045em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.blfig__val canvas { display: block; width: calc(var(--u) * 204); height: 100%; }
+.blfig__label { margin-top: calc(var(--u) * 14); font-size: var(--t-label); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.blfig__note { margin-top: calc(var(--u) * 5); font-size: var(--t-body); line-height: 1.3; letter-spacing: -0.01em; color: var(--light-2); }
+
+/* ---------- Frise : 14 points par étape, un par page ---------- */
+.bltime__title { font-size: var(--t-label); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.blsteps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: calc(var(--u) * 24) 0 0; padding: 0; list-style: none; }
+.blstep { position: relative; padding-right: calc(var(--u) * 24); font-size: var(--t-body); line-height: 1.3; letter-spacing: -0.01em; }
+.blstep__dots { display: block; width: calc(var(--u) * 112); height: calc(var(--u) * 32); overflow: visible; }
+.blstep__dots circle { fill: rgba(255, 255, 255, .16); }
+.blstep__dots .is-done { fill: var(--light); }
+.blstep__total { margin-top: calc(var(--u) * 12); font-weight: 700; }
+/* le trait passe entre le total et la date, d'une étape à la suivante */
+.blstep__date { position: relative; margin-top: calc(var(--u) * 14); padding-top: calc(var(--u) * 16); color: var(--light-2); }
+.blstep__date::before { content: ""; position: absolute; top: 0; left: 0; right: calc(var(--u) * -24); height: 1px; background: var(--line); }
+.blstep__date::after { content: ""; position: absolute; top: -3px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--light); }
+.blstep__what { margin-top: calc(var(--u) * 4); min-height: 3.9em; text-wrap: pretty; }
+
+/* points ajoutés à l'étape : ils s'allument un à un, après les précédents */
+@media (prefers-reduced-motion: no-preference) {
+  .js .blstep__dots .is-new { transform: scale(0); transform-box: fill-box; transform-origin: center; transition: transform .6s var(--ease-expo) calc(var(--d, 0s) + .3s + var(--k) * 90ms); }
+  .js .blstep.is-in .blstep__dots .is-new { transform: none; }
+}
+
+/* ---------- Tablette et mobile ---------- */
+@media (max-width: 991px) {
+  .bl { --u: 1px; display: block; max-width: none; height: auto; padding: 32px 32px 64px; }
+  .blhead { flex-wrap: wrap; gap: 12px 24px; }
+  .blhead__logo { order: -1; flex-basis: 100%; margin-bottom: 40px; }
+  .blhead__title { font-size: 40px; }
+  .blhead__date { flex-basis: 100%; margin-left: 0; }
+  .blfigs { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; margin: 48px 0 64px; }
+  .blfig, .blfig:nth-child(3n + 1) { justify-content: flex-start; padding: 28px 24px; border-left: 1px solid var(--line); }
+  .blfig:nth-child(2n + 1) { padding-left: 0; border-left: 0; }
+  .blfig__val { font-size: 92px; height: 80px; line-height: 80px; }
+  .blfig__val canvas { width: 178px; }
+  .blsteps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 40px; }
+}
+@media (max-width: 767px) {
+  .bl { padding: 24px 24px 56px; }
+  .blhead__title { font-size: 34px; }
+  .blfig, .blfig:nth-child(3n + 1) { padding: 22px 0 22px 16px; }
+  .blfig:nth-child(2n + 1) { padding: 22px 12px 22px 0; }
+  .blfig__val { font-size: clamp(38px, 12vw, 64px); height: 48px; line-height: 48px; }
+  .blfig__val canvas { width: 107px; }
+  .blsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blstep { padding-right: 16px; }
+  .blstep__date::before { right: -16px; }
+  .blstep__what { min-height: 0; }
+}
