@@ -61,7 +61,7 @@
 .abstory__photo img { width: 100%; height: 100%; object-fit: cover; }
 
 /* =========================================================
-   A MANUFACTURING PARTNER — bloc centré de 1366 px, certifications en 3 cartes
+   A MANUFACTURING PARTNER — bloc centré de 1366 px, certifications en 4 cartes (2 × 2)
    ========================================================= */
 .abpartner {
   position: relative;
@@ -76,7 +76,7 @@
 .abpartner__title { flex: 0 1 613px; }
 .abpartner__intro { flex: 0 1 583px; display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
 
-.abcerts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.abcerts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .abcert {
   display: flex;
   flex-direction: column;

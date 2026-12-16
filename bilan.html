@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verdon — Bilan du site</title>
+  <!-- Page interne : aucun lien n'y mène (nav, menu mobile, footer), accessible seulement par son adresse -->
+  <meta name="robots" content="noindex, nofollow">
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components/gradient-text.css">
+  <link rel="stylesheet" href="css/bilan.css">
+</head>
+<body class="blbody">
+
+<!-- Chiffres relevés le 15 décembre 2026 : méthode de calcul dans le README (« Page Bilan ») -->
+<main class="bl">
+  <header class="blhead">
+    <h1 class="blhead__title" data-gt-lines>Le site Verdon en chiffres</h1>
+    <p class="blhead__date">Bilan au 15 décembre 2026</p>
+    <a class="blhead__logo" href="index.html" aria-label="Verdon — accueil"><img src="assets/logo-nav.svg" alt="" width="91" height="32"></a>
+  </header>
+
+  <ul class="blfigs" data-reveal-stagger="90">
+    <li class="blfig" data-reveal="fade">
+      <p class="blfig__val"><span data-bl-count="14" aria-hidden="true">14</span><span class="bl-sr">14</span></p>
+      <p class="blfig__label">pages designées</p>
+      <p class="blfig__note">9 sur Figma, 5 directement dans le code</p>
+    </li>
+    <li class="blfig" data-reveal="fade">
+      <p class="blfig__val"><span data-bl-count="14" aria-hidden="true">14</span><span class="bl-sr">14</span></p>
+      <p class="blfig__label">pages intégrées</p>
+      <p class="blfig__note">127 sections, du mobile au grand écran</p>
+    </li>
+    <li class="blfig" data-reveal="fade">
+      <p class="blfig__val"><span data-bl-count="97" aria-hidden="true">97</span><span class="bl-sr">97</span></p>
+      <p class="blfig__label">illustrations en points</p>
+      <p class="blfig__note">dont 16 scènes animées et 4 maquettes 3D</p>
+    </li>
+    <li class="blfig" data-reveal="fade">
+      <p class="blfig__val"><span data-bl-count="15700" aria-hidden="true">15&nbsp;700</span><span class="bl-sr">15&nbsp;700</span></p>
+      <p class="blfig__label">mots</p>
+      <p class="blfig__note">sans compter le menu ni le pied de page</p>
+    </li>
+    <li class="blfig" data-reveal="fade">
+      <p class="blfig__val"><span data-bl-count="22300" aria-hidden="true">22&nbsp;300</span><span class="bl-sr">22&nbsp;300</span></p>
+      <p class="blfig__label">lignes de code</p>
+      <p class="blfig__note">HTML, CSS et JavaScript, hors librairies</p>
+    </li>
+    <li class="blfig" data-reveal="fade">
+      <p class="blfig__val blfig__val--inf"><canvas data-bl-infinity aria-hidden="true"></canvas><span class="bl-sr">Une infinité de</span></p>
+      <p class="blfig__label">tasses de café</p>
+      <p class="blfig__note">estimation basse</p>
+    </li>
+  </ul>
+
+  <!-- data-done : pages déjà intégrées avant l'étape · data-new : pages ajoutées à l'étape (points tracés par js/bilan.js) -->
+  <section class="bltime" aria-labelledby="bl-time">
+    <h2 class="bltime__title" id="bl-time">L’intégration, étape par étape</h2>
+    <ol class="blsteps" data-reveal-stagger="140">
+      <li class="blstep" data-reveal="fade" data-done="0" data-new="1">
+        <p class="blstep__total">1 page</p>
+        <p class="blstep__date">29 octobre</p>
+        <p class="blstep__what">Accueil</p>
+      </li>
+      <li class="blstep" data-reveal="fade" data-done="1" data-new="2">
+        <p class="blstep__total">3 pages</p>
+        <p class="blstep__date">12 novembre</p>
+        <p class="blstep__what">Factory built, Contact</p>
+      </li>
+      <li class="blstep" data-reveal="fade" data-done="3" data-new="4">
+        <p class="blstep__total">7 pages</p>
+        <p class="blstep__date">16 et 17 novembre</p>
+        <p class="blstep__what">Data center, About, Resources, Newsroom</p>
+      </li>
+      <li class="blstep" data-reveal="fade" data-done="7" data-new="3">
+        <p class="blstep__total">10 pages</p>
+        <p class="blstep__date">7 décembre</p>
+        <p class="blstep__what">Science &amp; Pharma, Energy, Chemical &amp; Petrochemical</p>
+      </li>
+      <li class="blstep" data-reveal="fade" data-done="10" data-new="4">
+        <p class="blstep__total">14 pages</p>
+        <p class="blstep__date">8 décembre</p>
+        <p class="blstep__what">Careers, candidature spontanée, 2&nbsp;supports d’entretien</p>
+      </li>
+      <li class="blstep" data-reveal="fade" data-done="14" data-new="0">
+        <p class="blstep__total">14 pages</p>
+        <p class="blstep__date">10 au 15 décembre</p>
+        <p class="blstep__what">Navigation, retouches des pages Careers, inventaire des illustrations</p>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<script src="js/bilan.js"></script>
+<script src="js/components/gradient-text.js"></script>
+<script src="js/components/reveal.js"></script>
+</body>
+</html>

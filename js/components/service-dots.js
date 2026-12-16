@@ -375,6 +375,26 @@
       '........................',
       '........................',
     ] },
+    // sécurité des intervenants (VCA, page About) : gilet haute visibilité, le flux part des épaules,
+    // descend les bretelles réfléchissantes et gagne les deux bandes
+    contractor: { src: [[8, 0], [16, 0]], grid: [
+      '.......ooo.....ooo......',
+      '......o.~.o...o.~.o.....',
+      '......o.~.o...o.~.o.....',
+      '......o.~..o.o..~.o.....',
+      '......o.~..o.o..~.o.....',
+      '......o.~...o...~.o.....',
+      '.....o..~...o...~..o....',
+      '....o...~...o...~...o...',
+      '....o...~...o...~...o...',
+      '....o~~~~~~~o~~~~~~~o...',
+      '....o~~~~~~~o~~~~~~~o...',
+      '....o.......o.......o...',
+      '....o~~~~~~~o~~~~~~~o...',
+      '....o~~~~~~~o~~~~~~~o...',
+      '....o.......o.......o...',
+      '....ooooooooooooooooo...',
+    ] },
     // moins de travaux sur site : grue à tour, le levage passe par la flèche et le câble jusqu'au module
     onsite: { src: [[5, 2]], grid: [
       '...#....................',
