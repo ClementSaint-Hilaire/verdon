@@ -103,33 +103,6 @@
 .abcert__text { display: flex; flex-direction: column; gap: 8px; }
 
 /* =========================================================
-   OUR TEAM — section sombre, en retrait à gauche (--indent) ; la rangée de portraits déborde à droite
-   ========================================================= */
-.abteam {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  padding: 64px var(--gutter) 64px var(--indent);
-  background: var(--bg-dark);
-  color: var(--light);
-  overflow: hidden;
-}
-.abteam__head { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); column-gap: 32px; padding: 32px 0; }
-/* largeur du titre : le texte passe à la ligne sous lui */
-.abteam__intro { display: flex; flex-direction: column; gap: 8px; width: min-content; max-width: 100%; padding: 10px 0; }
-.abteam__title { white-space: nowrap; }
-.abteam__ctas { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; justify-content: flex-end; }
-/* jusqu'au bord de l'écran ; la piste glisse avec le scroll (js/about.js) */
-.abteam__viewport { margin-right: calc(-1 * var(--gutter)); }
-.abteam__track { display: flex; gap: 16px; width: max-content; padding-right: var(--gutter); }
-.abmember { display: flex; flex-direction: column; gap: 32px; width: 320px; flex-shrink: 0; }
-/* portrait à venir : bloc plein de la maquette */
-.abteam__img { height: 450px; background: var(--light); }
-.abmember__text { display: flex; flex-direction: column; gap: 8px; }
-
-/* =========================================================
    INDUSTRIAL CAPACITY — colonne gauche collante (titre + chiffres clés), secteurs à droite
    ========================================================= */
 .abcap {
@@ -139,7 +112,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 64px;
-  padding: 128px var(--gutter) 0;
+  padding: 0 var(--gutter);   /* suit Certifications (même fond) : son padding bas sert d'écart */
   background: var(--bg-primary);
 }
 /* largeur de la colonne = celle du titre (les chiffres ne l'élargissent pas) */
@@ -190,26 +163,7 @@
   .abcerts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .abcert { min-height: 0; padding: 32px; }
 
-  .abteam { padding: 96px var(--gutter); }
-  .abteam__head { grid-template-columns: minmax(0, 1fr); row-gap: 32px; padding: 0; }
-  .abteam__intro { width: auto; max-width: 480px; padding: 0; }
-  .abteam__title { white-space: normal; }
-  .abteam__ctas { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; }
-  /* scroll horizontal natif */
-  .abteam__viewport {
-    margin-left: calc(-1 * var(--gutter));
-    padding-left: var(--gutter);
-    scroll-padding-left: var(--gutter);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .abteam__viewport::-webkit-scrollbar { display: none; }
-  .abmember { scroll-snap-align: start; width: 280px; }
-  .abteam__img { height: auto; aspect-ratio: 320 / 450; }
-
-  .abcap { flex-direction: column; gap: 64px; padding-top: 96px; }
+  .abcap { flex-direction: column; gap: 64px; }
   .abcap__left { position: relative; top: auto; width: 100%; }
   .abcap__title { white-space: normal; }
   .abcap__figures { width: auto; max-width: 560px; }
@@ -231,10 +185,6 @@
   .abpartner { padding: 72px var(--gutter); }
   .abcert { padding: 24px 20px; gap: 24px; }
 
-  .abteam { padding: 72px var(--gutter); }
-  .abmember { width: 260px; gap: 24px; }
-
-  .abcap { padding-top: 72px; }
   .abstats { column-gap: 32px; }
   .abcap__cards { gap: 48px; }
 
