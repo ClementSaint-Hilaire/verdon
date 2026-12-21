@@ -5,7 +5,7 @@
    Même composant, en pleine vignette et en clair sur fond sombre, sur les vignettes « One integrated chain »
    et les calques du visuel des Steps (grilles de 20 × 25 : la taille est lue dans la grille).
    Grilles de 24 × 16 sur les pages isométriques du panneau « Industrial scale » (survol : la page entière)
-   et sur les cartes de certification de la page About ; vignettes des fichiers de la page Resources (survol : la carte entière) ;
+   et sur les cartes de certification de la page About (dont la feuille EcoVadis) ; vignettes des fichiers de la page Resources (survol : la carte entière) ;
    page Science & Pharma : étapes « Our approach », bénéfices, listes de la section qualité, cartes des projets (clés ph-…) ;
    page Energy : cartes « Systems & solutions », bénéfice « Lifecycle continuity » (clés en-…) ;
    page Chemical & Petrochemical : cartes « Areas of expertise » et projets (clés ch-…) ;
@@ -394,6 +394,26 @@
       '....o~~~~~~~o~~~~~~~o...',
       '....o.......o.......o...',
       '....ooooooooooooooooo...',
+    ] },
+    // notation RSE (EcoVadis Committed, page About) : une feuille inclinée dans un macaron ; le flux part du bas
+    // du macaron, en fait le tour et monte la tige puis la nervure jusqu'à la pointe de la feuille
+    ecovadis: { src: [[11, 15], [12, 15]], grid: [
+      '.........oooooo.........',
+      '.......oo......oo.......',
+      '......o..........o......',
+      '.....o..........o.o.....',
+      '....o........ooo...o....',
+      '....o......oo~oo...o....',
+      '....o.....o~~o~o...o....',
+      '....o....o~~o~o....o....',
+      '....o....o~o~~o....o....',
+      '....o...o~o~~o.....o....',
+      '....o...oo~oo......o....',
+      '....o...ooo........o....',
+      '.....o..o.........o.....',
+      '......o..o.......o......',
+      '.......oo.o....oo.......',
+      '.........oooooo.........',
     ] },
     // moins de travaux sur site : grue à tour, le levage passe par la flèche et le câble jusqu'au module
     onsite: { src: [[5, 2]], grid: [
