@@ -134,11 +134,11 @@
       <div class="abhero__titles">
         <p class="hero__eyebrow">ENGINEERING · MANUFACTURING · DELIVERY</p>
         <h1 class="h1 ab-h1" data-hero-title data-gt-lines style="--gt-delay:0.45s">
-          <span class="t-muted-light">Industrialising </span><span>technical systems </span><span class="t-muted-light">for </span><span>Data Centers </span><span class="t-muted-light">and </span><span>beyond.</span>
+          <span>FAMILY-OWNED.</span><br><span>FACTORY-BUILT.</span><br><span class="t-muted-light">SINCE 1978.</span>
         </h1>
       </div>
       <div class="abhero__aside">
-        <p class="p abhero__lead" data-hero-fade>Verdon combines engineering and industrial manufacturing to support the development and integration of technical systems for complex infrastructure projects. With a strong focus on Data Centers, its approach brings together technical design, system integration and controlled off-site manufacturing to address demanding MEP requirements and the constraints of large-scale infrastructure.</p>
+        <p class="p abhero__lead" data-hero-fade>We engineer and build piping, steel structures and complete MEP systems in our own factories in Belgium and France, then install them on site.</p>
         <div class="hero__ctas" data-hero-fade>
           <a href="contact.html" class="btn btn--solid" data-btn><span class="btn__label" data-gt>TALK WITH US</span></a>
           <a href="#story" class="btn btn--outline-light" data-btn><span class="btn__label" data-gt>EXPLORE</span></a>
@@ -147,57 +147,60 @@
     </div>
   </section>
 
-  <!-- OUR STORY : colonne gauche collante, photos en quinconce à droite -->
+  <!-- OUR STORY : colonne gauche collante, photos en quinconce à droite ; la 5e photo (vue aérienne) arrive
+       comme les autres puis glisse sous le texte en prenant toute la largeur (js/about.js) -->
   <section class="abstory" id="story" data-section="story" data-nav-bg="light">
-    <div class="abstory__left">
-      <div class="abstory__spacer"></div>
-      <div class="abstory__intro">
+    <div class="abstory__cols">
+      <div class="abstory__left">
         <div class="abstory__text">
           <p class="p t-muted" data-reveal="fade">OUR STORY</p>
-          <p class="lead-m" data-reveal="up">Verdon develops and manufactures MEP systems for Data Center infrastructure. By combining engineering, early planning and controlled manufacturing, our group prepares complex systems for assembly and deployment.</p>
+          <div class="lead-m abstory__copy" data-reveal="up">
+            <p>We started with piping for pharmaceutical projects, where precision is non-negotiable. That standard still shapes everything we build. Step by step, our welders, pipefitters, electricians and engineers turned it into complete factory-built systems for some of Europe’s most demanding projects.</p>
+            <p>As a family company, we think long term and decide close to the work. Many of our best ideas come from the workshop floor.</p>
+            <p>Data centres are where our way of working proved itself at scale, and they remain at the heart of what we do. Today we bring that same model to life sciences, energy and chemicals.</p>
+          </div>
         </div>
-        <a href="#" class="btn btn--outline" data-btn data-reveal="up"><span class="btn__label" data-gt>EXPLORE OUR CAPABILITIES</span></a>
+      </div>
+
+      <div class="abstory__right">
+        <div class="abstory__photo" data-reveal="clip"><img decoding="async" src="assets/about-story-drawings.webp" alt="Two Verdon technicians reviewing drawings at a workbench" width="1000" height="667" loading="lazy"></div>
+        <div class="abstory__photo" data-reveal="clip"><img decoding="async" src="assets/about-story-assembly.webp" alt="Technicians assembling electrical cabinets in front of storage racks" width="1000" height="667" loading="lazy"></div>
+        <div class="abstory__photo" data-reveal="clip"><img decoding="async" src="assets/about-story-overhead.webp" alt="Operator in a Verdon high-visibility vest working on an overhead conveyor line" width="1000" height="667" loading="lazy"></div>
+        <div class="abstory__photo" data-reveal="clip"><img decoding="async" src="assets/about-story-crane.webp" alt="Jib crane in a production hall under an arched concrete roof" width="1000" height="667" loading="lazy"></div>
       </div>
     </div>
 
-    <div class="abstory__right">
-      <div class="abstory__photo" data-reveal="clip"><img decoding="async" src="assets/about-story-1.webp" alt="Welder working on a flanged pipe section" width="1000" height="666" loading="lazy"></div>
-      <div class="abstory__photo" data-reveal="clip"><img decoding="async" src="assets/about-story-2.webp" alt="Technician holding a coiled hose in the workshop" width="1000" height="666" loading="lazy"></div>
-      <div class="abstory__photo" data-reveal="clip"><img decoding="async" src="assets/about-story-3.webp" alt="Operator guiding a pipe elbow lifted by a hoist" width="1000" height="666" loading="lazy"></div>
-      <div class="abstory__photo" data-reveal="clip"><img decoding="async" src="assets/about-story-4.webp" alt="Two technicians reviewing drawings at a workbench" width="1000" height="666" loading="lazy"></div>
-      <div class="abstory__photo" data-reveal="clip"><img decoding="async" src="assets/about-story-5.webp" alt="Painting booth with flanged parts on a conveyor" width="1000" height="666" loading="lazy"></div>
+    <div class="abstory__wide" data-story-wide>
+      <div class="abstory__morph" data-story-morph>
+        <div class="abstory__wide-img" data-reveal="clip">
+          <img decoding="async" src="assets/about-story-site.webp" srcset="assets/about-story-site-1200.webp 1200w, assets/about-story-site.webp 2400w"
+               sizes="(max-width: 767px) calc(100vw - 32px), calc(100vw - 64px)" alt="Aerial view of a Verdon factory with solar panels on its roof" width="2400" height="1798" loading="lazy">
+        </div>
+      </div>
     </div>
   </section>
 </div>
 
 <!-- =========================================================
-     A MANUFACTURING PARTNER — titre, texte et certifications
+     CERTIFICATIONS — libellé et 4 cartes
      ========================================================= -->
-<section class="abpartner" data-section="partner" data-nav-bg="light">
-  <div class="abpartner__head">
-    <h2 class="h2 abpartner__title" data-gt-lines>
-      <span class="t-muted">A manufacturing </span><span>partner </span><span class="t-muted">for complex </span><span>industrial environments</span>
-    </h2>
-    <div class="abpartner__intro">
-      <p class="lead-m t-muted" data-reveal="up">Verdon develops and manufactures technical systems for demanding industrial applications, adapting its expertise to the specific needs of each project. Across four key sectors, the company works in environments where technical precision, manufacturing quality and a clear understanding of operational constraints are essential. This cross-sector experience enables Verdon to address a wide range of industrial challenges and project requirements.</p>
-      <a href="#sectors" class="btn btn--outline" data-btn data-reveal="up"><span class="btn__label" data-gt>LEARN MORE ABOUT OUR FIELDS OF EXPERTISES</span></a>
-    </div>
-  </div>
+<section class="abpartner" data-section="certifications" data-nav-bg="light" aria-labelledby="certifications-label">
+  <p class="p t-muted" id="certifications-label" data-reveal="fade">CERTIFICATIONS</p>
 
   <!-- Certifications : pictogrammes en points (js/components/service-dots.js) à la place des étoiles de la maquette -->
   <div class="abcerts">
-    <article class="abcert" data-reveal="up">
-      <div class="gdots" data-service-dots="quality" aria-hidden="true"><canvas></canvas></div>
-      <div class="abcert__text">
-        <h3 class="lead-l">ISO 9001: Quality Management</h3>
-        <p class="p t-muted">Rigorous processes and continuous improvement to ensure consistent quality at every stage of the project.</p>
-      </div>
-    </article>
     <article class="abcert" data-reveal="up">
       <div class="gdots" data-service-dots="support" aria-hidden="true"><canvas></canvas></div>
       <div class="abcert__text">
         <h3 class="lead-l">EN 1090: Structural Compliance</h3>
         <p class="p t-muted">Controlled steel fabrication processes meeting European standards for compliance and reliability.</p>
+      </div>
+    </article>
+    <article class="abcert" data-reveal="up">
+      <div class="gdots" data-service-dots="contractor" aria-hidden="true"><canvas></canvas></div>
+      <div class="abcert__text">
+        <h3 class="lead-l">VCA: Contractor Safety</h3>
+        <p class="p t-muted">Recognised health, safety and environmental requirements applied by our teams when working on client sites.</p>
       </div>
     </article>
     <article class="abcert" data-reveal="up">
@@ -208,10 +211,10 @@
       </div>
     </article>
     <article class="abcert" data-reveal="up">
-      <div class="gdots" data-service-dots="contractor" aria-hidden="true"><canvas></canvas></div>
+      <div class="gdots" data-service-dots="ecovadis" aria-hidden="true"><canvas></canvas></div>
       <div class="abcert__text">
-        <h3 class="lead-l">VCA: Contractor Safety</h3>
-        <p class="p t-muted">Recognised health, safety and environmental requirements applied by our teams when working on client sites.</p>
+        <h3 class="lead-l">EcoVadis Committed: Sustainability</h3>
+        <p class="p t-muted">Our sustainability practices are assessed by EcoVadis across environment, labour and human rights, ethics and sustainable procurement.</p>
       </div>
     </article>
   </div>

@@ -38,43 +38,55 @@
 .abhero__lead { color: var(--light); }
 
 /* =========================================================
-   OUR STORY — colonne gauche collante (texte en bas de l'écran), photos en quinconce à droite
+   OUR STORY — colonne gauche collante (texte en bas de l'écran), photos en quinconce à droite,
+   puis la vue aérienne sur toute la largeur, sous le texte
    ========================================================= */
 .abstory {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 64px;
+  flex-direction: column;
+  gap: 96px;                    /* bas du texte → haut de la vue aérienne */
   padding: 64px var(--gutter) 0;
   background: var(--bg-primary);
 }
-.abstory__left { position: sticky; top: 0; flex: 0 1 528px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-/* 587 px sur la maquette (écran de 1000 px) : le texte reste vers le bas de l'écran */
-.abstory__spacer { height: max(160px, calc(100vh - 413px)); }
-.abstory__intro { display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
+.abstory__cols { display: flex; align-items: flex-start; justify-content: space-between; gap: 64px; }
+/* collée en haut, de la hauteur de l'écran moins 222 px : le texte reste vers le bas de l'écran
+   (587 px sur la maquette pour un écran de 1000 px) */
+.abstory__left {
+  position: sticky;
+  top: 0;
+  flex: 0 1 528px;
+  min-width: 0;
+  min-height: max(160px, calc(100vh - 222px));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
 .abstory__text { display: flex; flex-direction: column; gap: 8px; }
+.abstory__copy { display: flex; flex-direction: column; gap: 0.8em; }
 .abstory__right { flex: 0 1 726px; min-width: 0; display: flex; flex-direction: column; gap: 128px; }
 .abstory__photo { width: 400px; max-width: 72%; aspect-ratio: 5 / 4; overflow: hidden; }
 .abstory__photo:nth-child(even) { align-self: flex-end; }
 .abstory__photo img { width: 100%; height: 100%; object-fit: cover; }
+/* 5e photo : à sa place finale (toute la largeur, proportions de la photo) ; sur desktop, js/about.js la réduit
+   à la largeur des autres et la cale à gauche de la colonne de droite, sous la 4e, puis la fait glisser et grandir au scroll */
+.abstory__morph { transform-origin: 0 0; }
+.abstory__wide-img { aspect-ratio: 2400 / 1798; overflow: hidden; }
+.abstory__wide-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* =========================================================
-   A MANUFACTURING PARTNER — bloc centré de 1366 px, certifications en 4 cartes (2 × 2)
+   CERTIFICATIONS — bloc centré de 1366 px : libellé, puis 4 cartes (2 × 2)
    ========================================================= */
 .abpartner {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 64px;
+  gap: 24px;
   padding: 128px max(var(--gutter), calc((100% - 1366px) / 2));
   background: var(--bg-primary);
 }
-.abpartner__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 64px; }
-.abpartner__title { flex: 0 1 613px; }
-.abpartner__intro { flex: 0 1 583px; display: flex; flex-direction: column; gap: 32px; align-items: flex-start; }
 
 .abcerts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .abcert {
@@ -169,14 +181,12 @@
   .abhero__body { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 40px; padding-bottom: 48px; }
   .abhero__titles, .abhero__aside { width: 100%; max-width: 560px; }
 
-  .abstory { flex-direction: column; gap: 64px; padding: 96px var(--gutter) 0; }
-  .abstory__left { position: relative; top: auto; flex: none; width: 100%; max-width: 560px; }
-  .abstory__spacer { display: none; }
+  .abstory { gap: 64px; padding: 96px var(--gutter) 0; }
+  .abstory__cols { flex-direction: column; gap: 64px; }
+  .abstory__left { position: relative; top: auto; flex: none; width: 100%; max-width: 560px; min-height: 0; }
   .abstory__right { flex: none; width: 100%; gap: 64px; }
 
-  .abpartner { padding: 96px var(--gutter); gap: 48px; }
-  .abpartner__head { flex-direction: column; gap: 32px; }
-  .abpartner__title, .abpartner__intro { flex: none; width: 100%; max-width: 600px; }
+  .abpartner { padding: 96px var(--gutter); }
   .abcerts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .abcert { min-height: 0; padding: 32px; }
 
@@ -214,7 +224,7 @@
 @media (max-width: 767px) {
   .abhero__body { padding-bottom: 40px; }
 
-  .abstory { padding-top: 72px; }
+  .abstory { padding-top: 72px; gap: 40px; }
   .abstory__right { gap: 40px; }
   .abstory__photo { max-width: 85%; }
 
